@@ -70,3 +70,4 @@ Testing/
 certs/*.pem
 certs/*.key
 certs/*.crt
+config.txt
