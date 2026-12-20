@@ -3,6 +3,9 @@
 #include <iostream>
 #include <stdexcept>
 #include <exception>
+#include <cstring>
+#include <cctype>
+#include <algorithm>
 using namespace std;
 
 
@@ -21,11 +24,16 @@ startup_config read_config(std::string config_path){
     while (getline(file, line))
     {
         name_data_content line_data = get_config_val_str(line);
-        if(line_data.name == "CERT_PATH"){
+        line_data.name=strto_lower(line_data.name);//FOR README: CAN BE LOWERCASE
+        /*if(line_data.name == "cert_path"){
             out.cert_path = line_data.data;
-        }else if(line_data.name == "KEY_PATH"){
+        }else if(line_data.name == "key_path"){
             out.key_path=line_data.data;
-        }else if(line_data.name=="PORT"){
+        }*/
+        if(line_data.name=="data_dir"){
+            out.data_folder=line_data.data;
+        }
+        else if(line_data.name=="port"){
             out.port=line_data.data;
         }
     }
@@ -79,4 +87,11 @@ name_data_content get_config_val_str(string str){
     string sep2 = sep1.substr(get_first_nonspace(sep1));
     out.data = sep2.substr(0, get_last_nonspace(sep2));
     return out;
+}
+
+string strto_lower(string str){
+    transform(str.begin(), str.end(), str.begin(), [](unsigned char c) {
+        return tolower(c);
+    });
+    return str;
 }

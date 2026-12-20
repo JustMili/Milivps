@@ -1,7 +1,8 @@
 CC       := gcc
 CXX      := g++
-CFLAGS   := -O2 -Wall -Wextra -Ithird_party -DMG_TLS=MG_TLS_BUILTIN
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -pthread -Isrc -Ithird_party -DMG_TLS=MG_TLS_BUILTIN
+DEPFLAGS := -MMD -MP
+CFLAGS   := -O2 -Wall -Wextra -Ithird_party -DMG_TLS=MG_TLS_BUILTIN $(DEPFLAGS)
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -pthread -Isrc -Ithird_party -DMG_TLS=MG_TLS_BUILTIN $(DEPFLAGS)
 LDFLAGS  := -pthread
 
 BUILD_DIR := build
@@ -11,24 +12,27 @@ C_OBJ     := $(BUILD_DIR)/mongoose.o
 
 CXX_SRCS  := src/main.cpp src/utils.cpp
 CXX_OBJS  := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(CXX_SRCS))
+DEPS      := $(C_OBJ:.o=.d) $(CXX_OBJS:.o=.d)
 
 all: $(TARGET)
 
-$(C_OBJ): $(C_SRC) third_party/mongoose.h
-	mkdir -p $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $(C_SRC) -o $(C_OBJ)
+$(C_OBJ): $(C_SRC) Makefile
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/%.o: src/%.cpp third_party/mongoose.h
+$(BUILD_DIR)/%.o: src/%.cpp Makefile
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(TARGET): $(C_OBJ) $(CXX_OBJS)
-	$(CXX) $(C_OBJ) $(CXX_OBJS) -o $(TARGET) $(LDFLAGS)
+	$(CXX) $(C_OBJ) $(CXX_OBJS) -o $@ $(LDFLAGS)
 
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
 	rm -rf $(BUILD_DIR)
+
+-include $(DEPS)
 
 .PHONY: all run clean
