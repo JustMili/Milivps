@@ -3,8 +3,6 @@
 using namespace std;
 
 struct startup_config{
-    string cert_path;
-    string key_path;
     string port;
     string data_folder="data_folder";
 };
@@ -23,4 +21,8 @@ name_data_content get_config_val_str(string str);
 startup_config read_config(string config_path);
 
 bool make_basic_dirs(string root_p);
-bool add_server(string name, string auth_token, string unique_file);
+bool add_server(string name, string path);
+bool safe_write(string path, string data);
+
+string get_unique_filename(string path);
+int get_nr_files(string path);

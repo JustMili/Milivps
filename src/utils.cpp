@@ -7,6 +7,16 @@
 #include <cctype>
 #include <algorithm>
 #include <filesystem>
+#include <cstdio>
+#include "auth.hpp"
+
+#ifdef _WIN32
+#include <io.h>
+#define SYNC_FILE(f) _commit(_fileno(f))
+#else
+#include <unistd.h>
+#define SYNC_FILE(f) fsync(fileno(f))
+#endif
 using namespace std;
 using namespace std::filesystem;
 
@@ -26,11 +36,6 @@ startup_config read_config(std::string config_path){
     {
         name_data_content line_data = get_config_val_str(line);
         line_data.name=strto_lower(line_data.name);//FOR README: CAN BE LOWERCASE
-        /*if(line_data.name == "cert_path"){
-            out.cert_path = line_data.data;
-        }else if(line_data.name == "key_path"){
-            out.key_path=line_data.data;
-        }*/
         if(line_data.name=="data_dir"){
             out.data_folder=line_data.data;
         }
@@ -46,6 +51,58 @@ bool make_basic_dirs(string root_p){
     create_directories(root_p+"/servers", ecc);
     if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
     return 1;
+}
+
+bool add_server(string name, string path){
+    string auth_token=make_auth_key();
+    string unique_file = get_unique_filename(path);
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token;
+    safe_write(unique_file, content);
+    return 0;
+}
+
+bool safe_write(string path, string data) {
+    string tmp = path;
+    tmp += ".tmp";
+
+    FILE* f = std::fopen(tmp.c_str(), "wb");
+    if (!f) return 0;
+
+    if (fwrite(data.data(), 1, data.size(), f) != data.size() || fflush(f) != 0 || SYNC_FILE(f) != 0) {
+        fclose(f);
+        remove(tmp);
+        return 0;
+    }
+    fclose(f);
+
+    error_code ec;
+    rename(tmp, path, ec);
+    if (ec) {
+        remove(tmp, ec);
+        return 0;
+    }
+    return 1;
+}
+
+string get_unique_filename(string path){
+    int list_c = get_nr_files(path);
+    int adder =0;
+    string res = path;
+    while (exists(path+"/"+to_string(list_c+adder)))
+    {
+        adder++;
+    }
+    return path+"/"+to_string(list_c+adder);
+}
+
+int get_nr_files(string path){
+    int count=0;
+    for (const auto& entry : directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            count++;
+        }
+    }
+    return count;
 }
 
 int get_set_char(string str){
