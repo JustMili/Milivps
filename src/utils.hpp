@@ -26,3 +26,5 @@ bool safe_write(string path, string data);
 
 string get_unique_filename(string path);
 int get_nr_files(string path);
+string str_timestamp();
+string rand_4_digit();

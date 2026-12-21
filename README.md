@@ -1,4 +1,4 @@
 # Milivps
 
-mkdir -p certs
-openssl req -x509 -newkey rsa:2048 -keyout certs/key.pem -out certs/cert.pem -days 365 -nodes -subj "/CN=localhost"
+i think best way to run this server is to run it as a unprivileged user so that a vulnerability can't take over your vps
+but at the same time other users can't see your config

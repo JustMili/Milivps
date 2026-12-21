@@ -9,6 +9,10 @@
 #include <filesystem>
 #include <cstdio>
 #include "auth.hpp"
+#include <chrono>
+#include <random>
+#include <sstream>
+#include <iomanip>
 
 #ifdef _WIN32
 #include <io.h>
@@ -19,6 +23,7 @@
 #endif
 using namespace std;
 using namespace std::filesystem;
+using namespace std::chrono;
 
 startup_config read_config(std::string config_path){
     ifstream file(config_path);
@@ -56,9 +61,18 @@ bool make_basic_dirs(string root_p){
 bool add_server(string name, string path){
     string auth_token=make_auth_key();
     string unique_file = get_unique_filename(path);
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token;
-    safe_write(unique_file, content);
+    string rn = rand_4_digit();
+    string timestamp = str_timestamp();
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+rn+timestamp;
+    safe_write(unique_file+rn+timestamp, content);
     return 0;
+}
+
+string str_timestamp(){
+    auto now = system_clock::now();
+    auto ms = duration_cast<microseconds>(now.time_since_epoch()).count();
+    string timestamp = to_string(ms);
+    return timestamp;
 }
 
 bool safe_write(string path, string data) {
@@ -159,4 +173,14 @@ string strto_lower(string str){
         return tolower(c);
     });
     return str;
+}
+
+string rand_4_digit(){
+    random_device rd;
+    mt19937 gen(rd());
+    uniform_int_distribution<int> dist(0, 9999);
+    ostringstream oss;
+    oss << setw(4) << setfill('0') << dist(gen);
+    string res = oss.str();
+    return res;
 }
