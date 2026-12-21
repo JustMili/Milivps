@@ -3,6 +3,7 @@
 #include "utils.hpp"
 #include "auth.hpp"
 #include <filesystem>
+#include <vector>
 
 using namespace std;
 const bool s_tls = false;
@@ -61,6 +62,9 @@ int main() {
     if(!make_basic_dirs(config.data_folder)){
         return 1;
     }
+    add_server("test", config.data_folder+"/servers");
+    vector<server> server_list;
+
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, nullptr) == nullptr) {

@@ -51,6 +51,30 @@ startup_config read_config(std::string config_path){
     return out;
 }
 
+data_read universal_reader(string path){
+    data_read out;
+    ifstream file(path);
+
+    if(!file){
+        throw runtime_error("Can't open the file.");
+    }
+    string line;
+
+    while ((getline(file, line)))
+    {
+        name_data_content line_data = get_config_val_str(line);
+        line_data.name=strto_lower(line_data.name);//FOR README: CAN BE LOWERCASE
+        out.names.push_back(line_data.name);
+        out.values.push_back(line_data.data);
+    }
+    return out;
+}
+
+bool read_servers_registr(string path){
+    
+    return 1;
+}
+
 bool make_basic_dirs(string root_p){
     error_code ecc;
     create_directories(root_p+"/servers", ecc);
@@ -60,12 +84,16 @@ bool make_basic_dirs(string root_p){
 
 bool add_server(string name, string path){
     string auth_token=make_auth_key();
-    string unique_file = get_unique_filename(path);
+    string unr = to_string(get_unique_filename_nr(path));
+    string unique_file = path+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+rn+timestamp;
-    safe_write(unique_file+rn+timestamp, content);
-    return 0;
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    if(!safe_write(unique_file+rn+timestamp, content)){
+        cerr<<"Error safe write"<<endl;
+        return 0;
+    }
+    return 1;
 }
 
 string str_timestamp(){
@@ -98,7 +126,7 @@ bool safe_write(string path, string data) {
     return 1;
 }
 
-string get_unique_filename(string path){
+int get_unique_filename_nr(string path){
     int list_c = get_nr_files(path);
     int adder =0;
     string res = path;
@@ -106,7 +134,7 @@ string get_unique_filename(string path){
     {
         adder++;
     }
-    return path+"/"+to_string(list_c+adder);
+    return list_c+adder;
 }
 
 int get_nr_files(string path){

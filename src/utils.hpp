@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 using namespace std;
 
 struct startup_config{
@@ -10,6 +11,16 @@ struct startup_config{
 struct name_data_content {
     string name;
     string data;
+};
+
+struct data_read {
+    vector<string> names;
+    vector<string> values;
+};
+
+struct server{
+    string id;
+    string auth;
 };
 
 int get_set_char(string str);
@@ -24,7 +35,10 @@ bool make_basic_dirs(string root_p);
 bool add_server(string name, string path);
 bool safe_write(string path, string data);
 
-string get_unique_filename(string path);
+int get_unique_filename_nr(string path);
 int get_nr_files(string path);
 string str_timestamp();
 string rand_4_digit();
+
+data_read universal_reader(string path);
+bool read_servers_registr(string path);
