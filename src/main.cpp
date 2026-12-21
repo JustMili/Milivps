@@ -96,11 +96,12 @@ int main() {
         return 1;
     }*/
     if(config.port==""){
-        cerr<<"Failed to read PORT from config"<<endl;
-        mg_mgr_free(&mgr);
-        mg_free(s_cert.buf);
-        mg_free(s_key.buf);
-        return 1;
+        cout<<"INFO: Failed to read PORT from config. Switched to default value: 8087"<<endl;
+        config.port="8087";
+        //mg_mgr_free(&mgr);
+        //mg_free(s_cert.buf);
+        //mg_free(s_key.buf);
+        //return 1;
     }
     error_code ec;
     if(!filesystem::is_directory(config.data_folder)){
@@ -113,6 +114,9 @@ int main() {
             cerr << "Error creating folder: " << ec.message() <<endl;
             return 1;
         }
+    }
+    if(!make_basic_dirs(config.data_folder)){
+        return 1;
     }
     //const char *url = s_tls ? "https://0.0.0.0:8443" : "http://0.0.0.0:8080";
     string url_str = string("http://0.0.0.0:") + config.port;

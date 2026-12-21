@@ -21,3 +21,6 @@ string strto_lower(string str);
 name_data_content get_config_val_str(string str);
 
 startup_config read_config(string config_path);
+
+bool make_basic_dirs(string root_p);
+bool add_server(string name, string auth_token, string unique_file);

@@ -6,8 +6,9 @@
 #include <cstring>
 #include <cctype>
 #include <algorithm>
+#include <filesystem>
 using namespace std;
-
+using namespace std::filesystem;
 
 startup_config read_config(std::string config_path){
     ifstream file(config_path);
@@ -38,6 +39,13 @@ startup_config read_config(std::string config_path){
         }
     }
     return out;
+}
+
+bool make_basic_dirs(string root_p){
+    error_code ecc;
+    create_directories(root_p+"/servers", ecc);
+    if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
+    return 1;
 }
 
 int get_set_char(string str){

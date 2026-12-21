@@ -71,3 +71,5 @@ certs/*.pem
 certs/*.key
 certs/*.crt
 config.txt
+
+data_folder
