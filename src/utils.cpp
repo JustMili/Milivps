@@ -71,7 +71,11 @@ data_read universal_reader(string path){
 }
 
 bool read_servers_registr(string path){
-    
+    for (const auto& entry : directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            data_read file_c = universal_reader(entry.path().string());
+        }
+    }
     return 1;
 }
 
