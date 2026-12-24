@@ -4,7 +4,9 @@
 #include "auth.hpp"
 #include <filesystem>
 #include <vector>
-#include "debug.hpp"
+//FUCK THE DEBUG FILES
+#include "routes.hpp"
+#include "databases/db_primary.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -15,12 +17,13 @@ static void fn(struct mg_connection *c, int ev, void *ev_data) {
     if (ev == MG_EV_ACCEPT) {
         return;
     } else if (ev == MG_EV_HTTP_MSG) {
-        struct mg_http_message *hm = (struct mg_http_message *) ev_data;
-        if (mg_match(hm->uri, mg_str("/health"), nullptr)) {
-            mg_http_reply(c, 200, "Content-Type: application/json\r\n", "{\"ok\":true}\n");
-        } else {
-            mg_http_reply(c, 404, "", "Not found\n");
+        auto *routes = static_cast<Routes *>(c->fn_data);
+        if (!routes) {
+            mg_http_reply(c, 500, "", "Routes not initialized\n");
+            return;
         }
+        auto *hm = static_cast<struct mg_http_message *>(ev_data);
+        routes->send(c, hm);
     }
 }
 
@@ -64,14 +67,18 @@ int main() {
         return 1;
     }
 
-    vector<server> server_list;
-    read_servers_registr(server_list, config.data_folder+"/servers");
-    debug_servers_id(server_list);
-    cout<<get_server("551241798110250767016", server_list)<<endl;
+    Server_db servers(config.data_folder+"/servers");
+    servers.read_db();
+    User_db users(config.data_folder+"/users");
+    users.read_db();
     
+    servers.debug_vector_size();
+    users.debug_vector_size();
+
+    Routes router(config, servers);
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
-    if (mg_http_listen(&mgr, url, fn, nullptr) == nullptr) {
+    if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
         mg_mgr_free(&mgr);
         mg_free(s_cert.buf);
         mg_free(s_key.buf);

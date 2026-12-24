@@ -1,0 +1,176 @@
+#include <vector>
+#include <string>
+#include "utils.hpp"
+#include "auth.hpp"
+#include "db_primary.hpp"
+#include <iostream>
+#include <algorithm>
+#include <filesystem>
+using namespace std::filesystem;
+using namespace std;
+
+User_db::User_db(string p){
+    path_=p;
+}
+
+bool User_db::user_comp(const user_refr& a, const user_refr& b){
+    return a.id<b.id;
+}
+
+void User_db::_sort_yourself(){
+    sort(users_.begin(), users_.end(), user_comp);
+    return;
+}
+
+void User_db::add_user(string name){
+    string auth_token=make_auth_key();
+    string unr = to_string(get_unique_filename_nr(path_));
+    string unique_file = path_+"/"+unr;
+    string rn = rand_4_digit();
+    string timestamp = str_timestamp();
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    if(!safe_write(unique_file+rn+timestamp, content)){
+        cerr<<"Error safe write"<<endl;
+        return;
+    }
+    return;
+}
+
+void User_db::add_user_live(string name){
+    string auth_token=make_auth_key();
+    string unr = to_string(get_unique_filename_nr(path_));
+    string unique_file = path_+"/"+unr;
+    string rn = rand_4_digit();
+    string timestamp = str_timestamp();
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    if(!safe_write(unique_file+rn+timestamp, content)){
+        cerr<<"Error safe write"<<endl;
+        return;
+    }
+    user_refr temp;
+    temp.id = unr+rn+timestamp;
+    temp.auth=auth_token;
+    users_.push_back(temp);
+    _sort_yourself();
+    return;
+}
+
+void User_db::read_db(){
+    for (const auto& entry : directory_iterator(path_)) {
+        if (entry.is_regular_file()) {
+            data_read file_c = universal_reader(entry.path().string());
+            user_refr temp;
+            for(size_t i =0; i<file_c.names.size(); i++){
+                if(file_c.names[i] == "id"){
+                    temp.id=file_c.values[i];
+                }else if(file_c.names[i]=="auth"){
+                    temp.auth=file_c.values[i];
+                }
+            }
+            users_.push_back(temp);
+        }
+    }
+    _sort_yourself();
+    return;
+}
+
+bool User_db::user_id_comp(const user_refr& a, const string&id){
+    return a.id<id;
+}
+
+int User_db::get_user(string id){
+    auto it = lower_bound(users_.begin(), users_.end(), id, user_id_comp);
+    if (it == users_.end() || it->id != id){
+        return -1;
+    }
+    return static_cast<int>(it - users_.begin());
+}
+
+void User_db::debug_vector_size(){
+    cout<<users_.size()<<endl;
+    return;
+}
+
+//Servers:
+
+Server_db::Server_db(string p){
+    path_=p;
+}
+
+void Server_db::add_server(string name){
+    string auth_token=make_auth_key();
+    string unr = to_string(get_unique_filename_nr(path_));
+    string unique_file = path_+"/"+unr;
+    string rn = rand_4_digit();
+    string timestamp = str_timestamp();
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    if(!safe_write(unique_file+rn+timestamp, content)){
+        cerr<<"Error safe write"<<endl;
+        return;
+    }
+    return;
+}
+
+void Server_db::add_server_live(string name){
+    string auth_token=make_auth_key();
+    string unr = to_string(get_unique_filename_nr(path_));
+    string unique_file = path_+"/"+unr;
+    string rn = rand_4_digit();
+    string timestamp = str_timestamp();
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    if(!safe_write(unique_file+rn+timestamp, content)){
+        cerr<<"Error safe write"<<endl;
+        return;
+    }
+    server temp;
+    temp.id = unr+rn+timestamp;
+    temp.auth=auth_token;
+    servers_.push_back(temp);
+    _sort_yourself();
+    return;
+}
+
+bool Server_db::server_comp(const server& a, const server& b){
+    return a.id<b.id;
+}
+
+void Server_db::_sort_yourself(){
+    sort(servers_.begin(), servers_.end(), server_comp);
+    return;
+}
+
+void Server_db::read_db(){
+    for (const auto& entry : directory_iterator(path_)) {
+        if (entry.is_regular_file()) {
+            data_read file_c = universal_reader(entry.path().string());
+            server temp;
+            for(size_t i =0; i<file_c.names.size(); i++){
+                if(file_c.names[i] == "id"){
+                    temp.id=file_c.values[i];
+                }else if(file_c.names[i]=="auth"){
+                    temp.auth=file_c.values[i];
+                }
+            }
+            servers_.push_back(temp);
+        }
+    }
+    _sort_yourself();
+    return;
+}
+
+bool Server_db::comp_search_id(const server& a, const string&id){
+    return a.id<id;
+}
+
+int Server_db::get_server(string id){
+    auto it = lower_bound(servers_.begin(), servers_.end(), id, comp_search_id);
+    if (it == servers_.end() || it->id != id){
+        return -1;
+    }
+    return static_cast<int>(it - servers_.begin());
+}
+
+void Server_db::debug_vector_size(){
+    cout<<servers_.size()<<endl;
+    return;
+}

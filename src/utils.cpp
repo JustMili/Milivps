@@ -71,77 +71,13 @@ data_read universal_reader(string path){
     return out;
 }
 
-bool read_servers_registr(vector<server>&v ,string path){
-    for (const auto& entry : directory_iterator(path)) {
-        if (entry.is_regular_file()) {
-            data_read file_c = universal_reader(entry.path().string());
-            server temp;
-            for(size_t i =0; i<file_c.names.size(); i++){
-                if(file_c.names[i] == "id"){
-                    temp.id=file_c.values[i];
-                }else if(file_c.names[i]=="auth"){
-                    temp.auth=file_c.values[i];
-                }
-            }
-            v.push_back(temp);
-        }
-    }
-    sort(v.begin(), v.end(), server_comp);
-    return 1;
-}
-
-bool add_server_live(string name, string path, vector<server>&v){
-    string auth_token=make_auth_key();
-    string unr = to_string(get_unique_filename_nr(path));
-    string unique_file = path+"/"+unr;
-    string rn = rand_4_digit();
-    string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
-    if(!safe_write(unique_file+rn+timestamp, content)){
-        cerr<<"Error safe write"<<endl;
-        return 0;
-    }
-    server temp;
-    temp.id = unr+rn+timestamp;
-    temp.auth=auth_token;
-    v.push_back(temp);
-    sort(v.begin(), v.end(), server_comp);
-    return 1;
-}
-
-bool server_comp(const server& a, const server& b){
-    return a.id<b.id;
-}
-
-int get_server(string id, vector<server>&v){
-    auto it = lower_bound(v.begin(), v.end(), id, comp_search_id);
-    if (it == v.end() || it->id != id){
-        return -1;
-    }
-    return static_cast<int>(it - v.begin());
-}
-
-bool comp_search_id(const server& a, const string&id){
-    return a.id<id;
-}
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    create_directories(root_p+"/servers", ecc);
-    if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
-    return 1;
-}
-
-bool add_server(string name, string path){
-    string auth_token=make_auth_key();
-    string unr = to_string(get_unique_filename_nr(path));
-    string unique_file = path+"/"+unr;
-    string rn = rand_4_digit();
-    string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
-    if(!safe_write(unique_file+rn+timestamp, content)){
-        cerr<<"Error safe write"<<endl;
-        return 0;
+    vector<string> onetime = {"servers", "users", "devices", "access_level"};
+    for(size_t i=0; i<onetime.size(); i++){
+        create_directories(root_p+"/"+onetime[i], ecc);
+        if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
     }
     return 1;
 }
