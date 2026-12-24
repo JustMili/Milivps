@@ -4,6 +4,7 @@
 #include "auth.hpp"
 #include <filesystem>
 #include <vector>
+#include "debug.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -62,9 +63,12 @@ int main() {
     if(!make_basic_dirs(config.data_folder)){
         return 1;
     }
-    add_server("test", config.data_folder+"/servers");
-    vector<server> server_list;
 
+    vector<server> server_list;
+    read_servers_registr(server_list, config.data_folder+"/servers");
+    debug_servers_id(server_list);
+    cout<<get_server("551241798110250767016", server_list)<<endl;
+    
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, nullptr) == nullptr) {

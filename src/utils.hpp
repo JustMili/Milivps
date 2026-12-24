@@ -41,4 +41,8 @@ string str_timestamp();
 string rand_4_digit();
 
 data_read universal_reader(string path);
-bool read_servers_registr(string path);
+bool read_servers_registr(vector<server>&v ,string path);
+bool server_comp(const server& a, const server& b);
+bool add_server_live(string name, string path, vector<server>&v);
+int get_server(string id, vector<server>&v);
+bool comp_search_id(const server& a, const string&id);
