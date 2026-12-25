@@ -23,13 +23,13 @@ void User_db::_sort_yourself(){
     return;
 }
 
-void User_db::add_user(string name){
+void User_db::add_user(string name, int level){
     string auth_token=make_auth_key();
     string unr = to_string(get_unique_filename_nr(path_));
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LEVEL="+to_string(level);
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -37,13 +37,13 @@ void User_db::add_user(string name){
     return;
 }
 
-void User_db::add_user_live(string name){
+void User_db::add_user_live(string name, int level){
     string auth_token=make_auth_key();
     string unr = to_string(get_unique_filename_nr(path_));
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LEVEL="+to_string(level);
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -52,11 +52,23 @@ void User_db::add_user_live(string name){
     user_info temp2;
     temp.id = unr+rn+timestamp;
     temp2.auth=auth_token;
+    temp2.level=level;
     usr_data_.push_back(temp2);
     temp.extended_i=usr_data_.size()-1;
     users_.push_back(temp);
     _sort_yourself();
     return;
+}
+
+bool User_db::is_allowed(string id,string group, string action){
+    int i = get_user(id);
+    int level = usr_data_[i].level;
+    if(level==0){return 1;}
+    if(group=="user"){
+        if(level == 1 || level == 2){return 0;}
+    }
+    if(action=="delete" && level==2){return 0;}
+    return 1;
 }
 
 void User_db::read_db(){
@@ -70,6 +82,8 @@ void User_db::read_db(){
                     temp.id=file_c.values[i];
                 }else if(file_c.names[i]=="auth"){
                     temp2.auth=file_c.values[i];
+                }else if(file_c.names[i]=="level"){
+                    temp2.level=stoi(file_c.values[i]);
                 }
             }
             usr_data_.push_back(temp2);
@@ -121,7 +135,7 @@ void Server_db::add_server(string name){
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"LAST_TIMESTAMP=-1";
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1";
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -135,7 +149,7 @@ void Server_db::add_server_live(string name){
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"LAST_TIMESTAMP=-1";
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1";
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;

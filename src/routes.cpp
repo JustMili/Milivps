@@ -131,6 +131,11 @@ void Routes::add_server(struct mg_connection* c, struct mg_http_message* hm) {
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
+    if(!users_.is_allowed(r.id, "servers", "create")){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
+        return;
+    }
+
     servers_.add_server(body.values["name"]);
 
     mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");

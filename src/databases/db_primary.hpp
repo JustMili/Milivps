@@ -11,6 +11,7 @@ struct user_refr{
 
 struct user_info{
     string auth;
+    int level=2;
 };
 
 struct server{
@@ -22,16 +23,21 @@ struct server_info{
     string auth;
     int64_t last_ping=-1;//i heard it's better than long long
 };
-
+//i am so fucking tired so for now there are 2 types of users:
+//user type 0: can do everything
+//user type 1: everything except user accounts
+//user type 2: everything except user accounts and deleting things
+//i am going to categorize actions into groups
 class User_db {
     public:
         User_db(string p);
-        void add_user(string name);
+        void add_user(string name, int level=2);
         void read_db();
-        void add_user_live(string name);
+        void add_user_live(string name, int level=2);
         int get_user(string id);
         void debug_vector_size();
         bool is_valid(string id, string auth);
+        bool is_allowed(string id, string group, string action);
     private:
         void _sort_yourself();
         static bool user_id_comp(const user_refr& a, const string&id);

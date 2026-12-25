@@ -71,6 +71,8 @@ int main() {
     servers.read_db();
     User_db users(config.data_folder+"/users");
     users.read_db();
+    servers.add_server("test");
+    servers.add_server_live("test2");
 
     Routes router(config, servers, users);
     string url_str = string("http://0.0.0.0:") + config.port;
