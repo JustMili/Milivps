@@ -74,7 +74,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "devices", "access_level"};
+    vector<string> onetime = {"servers", "users", "devices", "access_level", "logs"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}

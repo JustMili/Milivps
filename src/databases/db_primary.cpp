@@ -6,6 +6,7 @@
 #include <iostream>
 #include <algorithm>
 #include <filesystem>
+#include <charconv>
 using namespace std::filesystem;
 using namespace std;
 
@@ -48,8 +49,11 @@ void User_db::add_user_live(string name){
         return;
     }
     user_refr temp;
+    user_info temp2;
     temp.id = unr+rn+timestamp;
-    temp.auth=auth_token;
+    temp2.auth=auth_token;
+    usr_data_.push_back(temp2);
+    temp.extended_i=usr_data_.size()-1;
     users_.push_back(temp);
     _sort_yourself();
     return;
@@ -60,13 +64,16 @@ void User_db::read_db(){
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             user_refr temp;
+            user_info temp2;
             for(size_t i =0; i<file_c.names.size(); i++){
                 if(file_c.names[i] == "id"){
                     temp.id=file_c.values[i];
                 }else if(file_c.names[i]=="auth"){
-                    temp.auth=file_c.values[i];
+                    temp2.auth=file_c.values[i];
                 }
             }
+            usr_data_.push_back(temp2);
+            temp.extended_i=usr_data_.size()-1;
             users_.push_back(temp);
         }
     }
@@ -91,6 +98,17 @@ void User_db::debug_vector_size(){
     return;
 }
 
+bool User_db::is_valid(string id, string auth){
+    int idx= get_user(id);
+    if(idx == -1){
+        return 0;
+    }
+    if(usr_data_[users_[idx].extended_i].auth == auth){
+        return 1;
+    }
+    return 0;
+}
+
 //Servers:
 
 Server_db::Server_db(string p){
@@ -103,7 +121,7 @@ void Server_db::add_server(string name){
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"LAST_TIMESTAMP=-1";
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -117,14 +135,17 @@ void Server_db::add_server_live(string name){
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp;
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"LAST_TIMESTAMP=-1";
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
     }
     server temp;
+    server_info temp2;
     temp.id = unr+rn+timestamp;
-    temp.auth=auth_token;
+    temp2.auth=auth_token;
+    sv_data_.push_back(temp2);
+    temp.extended_i=sv_data_.size()-1;
     servers_.push_back(temp);
     _sort_yourself();
     return;
@@ -144,13 +165,22 @@ void Server_db::read_db(){
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             server temp;
+            server_info temp2;
             for(size_t i =0; i<file_c.names.size(); i++){
                 if(file_c.names[i] == "id"){
                     temp.id=file_c.values[i];
                 }else if(file_c.names[i]=="auth"){
-                    temp.auth=file_c.values[i];
+                    temp2.auth=file_c.values[i];
+                }else if(file_c.names[i]=="last_timestamp"){
+                    auto [ptr, ec] =from_chars(file_c.values[i].data(), file_c.values[i].data()+file_c.values[i].size(), temp2.last_ping);
+                    if(!(ec == std::errc() && ptr == file_c.values[i].data()+file_c.values[i].size())){
+                        cout<<"WARNING: invalid last_timestamp. switched to default value:-1"<<endl;
+                        temp2.last_ping=-1;
+                    }
                 }
             }
+            sv_data_.push_back(temp2);
+            temp.extended_i=sv_data_.size()-1;
             servers_.push_back(temp);
         }
     }
@@ -173,4 +203,19 @@ int Server_db::get_server(string id){
 void Server_db::debug_vector_size(){
     cout<<servers_.size()<<endl;
     return;
+}
+
+int64_t Server_db::get_timestamp(string id){
+    return sv_data_[servers_[get_server(id)].extended_i].last_ping;
+}
+
+bool Server_db::is_valid(string id, string auth){
+    int idx= get_server(id);
+    if(idx == -1){
+        return 0;
+    }
+    if(sv_data_[servers_[idx].extended_i].auth == auth){
+        return 1;
+    }
+    return 0;
 }

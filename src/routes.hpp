@@ -3,17 +3,49 @@
 #include "utils.hpp"
 #include "databases/db_primary.hpp"
 #include <vector>
+#include <string>
+#include <unordered_map>
+#include <array>
 using namespace std;
 
 //ou fuck i should have made classes for some the server database too...
 //eh too late now, it's just messier not "wrong"
 //nvm i am making clases for everything now
+
+struct is_valid_rsp{
+    string id="";
+    bool rsp=0;
+};
+
+//yeah i upgraded to unordered_map
+//and no i will not change the parser for confg files
+struct req_body{
+    unordered_map<string, string> values;
+    vector<string> missing;
+};
+
 class Routes{
     public:
-        Routes(const startup_config& config, Server_db& servers);
+        Routes(const startup_config& config, Server_db& servers, User_db& users);
+
+        using Handler = void (Routes::*)(mg_connection* c, mg_http_message* hm);
+
+        struct Entry {
+            string_view method;
+            string_view uri_pattern;
+            Handler handler;
+        };
+    
         void send(struct mg_connection* c, struct mg_http_message* hm);
     private:
         const startup_config& config_;
         Server_db& servers_;
-        void health(struct mg_connection* c);
+        User_db& users_;
+        void health(mg_connection* c, mg_http_message* hm);
+        is_valid_rsp is_valid(struct mg_connection* c, struct mg_http_message* hm, bool send_err=true);
+        req_body get_vars(struct mg_http_message* hm, vector<string>&input);
+
+        void add_server(mg_connection* c, mg_http_message* hm);
+
+        static const array<Entry, 2> routes_;
 };

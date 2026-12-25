@@ -71,11 +71,8 @@ int main() {
     servers.read_db();
     User_db users(config.data_folder+"/users");
     users.read_db();
-    
-    servers.debug_vector_size();
-    users.debug_vector_size();
 
-    Routes router(config, servers);
+    Routes router(config, servers, users);
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
