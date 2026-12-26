@@ -36,3 +36,5 @@ string str_timestamp();
 string rand_4_digit();
 
 data_read universal_reader(string path);
+
+string_view trim_sv(string_view sv);

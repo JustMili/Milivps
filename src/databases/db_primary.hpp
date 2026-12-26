@@ -22,6 +22,7 @@ struct server{
 struct server_info{
     string auth;
     int64_t last_ping=-1;//i heard it's better than long long
+    int level=-1;
 };
 //i am so fucking tired so for now there are 2 types of users:
 //user type 0: can do everything
@@ -50,8 +51,8 @@ class User_db {
 class Server_db{
     public:
         Server_db(string p);
-        void add_server(string name);
-        void add_server_live(string name);
+        void add_server(string name, int type=0);
+        void add_server_live(string name, int type=0);
         void read_db();
         int get_server(string id);
         void debug_vector_size();

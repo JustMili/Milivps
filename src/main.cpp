@@ -5,7 +5,7 @@
 #include <filesystem>
 #include <vector>
 //FUCK THE DEBUG FILES
-#include "routes.hpp"
+#include "routes/routes.hpp"
 #include "databases/db_primary.hpp"
 
 using namespace std;
@@ -39,12 +39,13 @@ int main() {
     }
     catch (const exception& e){
         cerr<<"Error while trying to read config from config.txt : "<< e.what()<<endl;
-        return 1;
+        cout<<"WARNING: Switching to default values. Good luck with that!"<<endl;
     }
     catch (...){
         cerr<<"Error while trying to read config from config.txt"<<endl;
-        return 1;
+        cout<<"WARNING: Switching to default values. Good luck with that!"<<endl;
     }
+    config.data_folder="data_folder";
 
     //README: https nah
     if(config.port==""){
@@ -71,8 +72,6 @@ int main() {
     servers.read_db();
     User_db users(config.data_folder+"/users");
     users.read_db();
-    servers.add_server("test");
-    servers.add_server_live("test2");
 
     Routes router(config, servers, users);
     string url_str = string("http://0.0.0.0:") + config.port;

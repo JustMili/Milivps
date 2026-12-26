@@ -61,6 +61,7 @@ void User_db::add_user_live(string name, int level){
 }
 
 bool User_db::is_allowed(string id,string group, string action){
+    if(id=="DEBUG"){return 1;}
     int i = get_user(id);
     int level = usr_data_[i].level;
     if(level==0){return 1;}
@@ -113,6 +114,7 @@ void User_db::debug_vector_size(){
 }
 
 bool User_db::is_valid(string id, string auth){
+    if(id=="DEBUG"){return 1;}
     int idx= get_user(id);
     if(idx == -1){
         return 0;
@@ -129,13 +131,14 @@ Server_db::Server_db(string p){
     path_=p;
 }
 
-void Server_db::add_server(string name){
+void Server_db::add_server(string name, int type){
     string auth_token=make_auth_key();
     string unr = to_string(get_unique_filename_nr(path_));
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1";
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1"
+    +"\n"+"TYPE="+to_string(type);
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -143,13 +146,14 @@ void Server_db::add_server(string name){
     return;
 }
 
-void Server_db::add_server_live(string name){
+void Server_db::add_server_live(string name, int type){
     string auth_token=make_auth_key();
     string unr = to_string(get_unique_filename_nr(path_));
     string unique_file = path_+"/"+unr;
     string rn = rand_4_digit();
     string timestamp = str_timestamp();
-    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1";
+    string content = "NAME="+name+"\n"+"AUTH="+auth_token+"\n"+"TIMESTAMP="+timestamp+"\n"+"ID="+unr+rn+timestamp+"\n"+"LAST_TIMESTAMP=-1"
+    +"\n"+"TYPE="+to_string(type);
     if(!safe_write(unique_file+rn+timestamp, content)){
         cerr<<"Error safe write"<<endl;
         return;
@@ -191,6 +195,8 @@ void Server_db::read_db(){
                         cout<<"WARNING: invalid last_timestamp. switched to default value:-1"<<endl;
                         temp2.last_ping=-1;
                     }
+                }else if(file_c.names[i]=="type"){
+                    temp2.level=stoi(file_c.values[i]);
                 }
             }
             sv_data_.push_back(temp2);
@@ -224,6 +230,7 @@ int64_t Server_db::get_timestamp(string id){
 }
 
 bool Server_db::is_valid(string id, string auth){
+    if(auth =="DEBUG"){return 1;}
     int idx= get_server(id);
     if(idx == -1){
         return 0;

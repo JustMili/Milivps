@@ -74,7 +74,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "devices", "access_level", "logs"};
+    vector<string> onetime = {"servers", "users", "logs"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
@@ -197,4 +197,11 @@ string rand_4_digit(){
     oss << setw(4) << setfill('0') << dist(gen);
     string res = oss.str();
     return res;
+}
+
+string_view trim_sv(string_view sv) {
+    constexpr string_view ws = " \t\r\n";
+    sv.remove_prefix(min(sv.size(), sv.find_first_not_of(ws)));
+    sv.remove_suffix(sv.size() - min(sv.size(), sv.find_last_not_of(ws) + 1));
+    return sv;
 }

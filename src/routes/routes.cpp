@@ -1,0 +1,119 @@
+#include "routes.hpp"
+#include "utils.hpp"
+#include <vector>
+#include <string>
+#include <string_view>
+#include <iostream>
+#include "json.hpp"
+using namespace std;
+using json = nlohmann::json;
+
+const array<Routes::Entry, 3> Routes::routes_{{
+    {"GET",  "/health",     &Routes::health},
+    {"POST", "/add_server", &Routes::add_server},
+    {"POST", "/add_user", &Routes::add_user}
+}};
+
+void Routes::send(struct mg_connection* c, struct mg_http_message* hm) {
+    bool uri_matched = false;
+
+    for (const auto& route : routes_) {
+        mg_str method_pat{const_cast<char*>(route.method.data()), route.method.size()};
+        mg_str uri_pat{const_cast<char*>(route.uri_pattern.data()), route.uri_pattern.size()};
+        if (mg_match(hm->uri, uri_pat, nullptr)) {
+            uri_matched = true;
+            if (mg_match(hm->method, method_pat, nullptr)) {
+                try{
+                    (this->*(route.handler))(c, hm);
+                }
+                catch(const exception&e){
+                    cerr<<"ERROR: Exception in route: "<<route.uri_pattern<<" : "<<e.what()<<endl;
+                    mg_http_reply(c, 500, "Content-Type: application/json\r\n", "{\"error\":\"internal_server_error\"}\n");
+                }
+                catch(...){
+                    cerr<<"Unknown exception in route: "<<route.uri_pattern<<endl;
+                    mg_http_reply(c, 500, "Content-Type: application/json\r\n", "{\"error\":\"internal_server_error\"}\n");
+                }
+                return;
+            }
+        }
+    }
+    if (uri_matched) {
+        mg_http_reply(c, 405, "Content-Type: application/json\r\n","{\"error\":\"method_not_allowed\"}\n");
+        return;
+    }
+
+    mg_http_reply(c, 404, "", "Not found\n");
+}
+
+Routes::Routes(const startup_config& config, Server_db& servers, User_db& users)
+    : config_(config), servers_(servers), users_(users) {
+}
+
+void Routes::health(mg_connection* c, mg_http_message* hm) {
+    (void) hm;
+    mg_http_reply(c, 200, "Content-Type: application/json\r\n", "{\"ok\":true}\n");
+}
+
+bool Routes::is_valid(struct mg_connection* c, struct mg_http_message* hm, const string &id, bool target, bool send_err){
+    struct mg_str* auth_hdr = mg_http_get_header(hm, "Authorization");
+    if (auth_hdr == nullptr || auth_hdr->len == 0) {
+        if(send_err){
+            mg_http_reply(c, 401, "Content-Type: application/json\r\n",
+                      "{\"error\":\"missing_auth\"}\n");
+        }
+        return 0;
+    }
+
+    string_view auth_view = trim_sv(string_view(auth_hdr->buf, auth_hdr->len));
+    constexpr string_view prefix = "Bearer ";
+
+    if (auth_view.rfind(prefix, 0) != 0) {//FOR README: CASE SENSITIVE. NOW LOWERCASE B
+        if (send_err) {
+            mg_http_reply(c, 401, "Content-Type: application/json\r\n",
+                        "{\"error\":\"invalid_auth_scheme\"}\n");
+        }
+        return false;
+    }
+
+    auth_view.remove_prefix(prefix.size());
+    auth_view = trim_sv(auth_view);
+    string auth(auth_view);
+
+    if(auth.empty() || id.empty()){
+        if(send_err){
+            mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"empty_fields\"}\n");
+        }
+        return 0;
+    }
+    if(target==0){
+        return users_.is_valid(id, auth);
+    }else if(target==1){
+        return servers_.is_valid(id, auth);
+    }
+    return 0;
+}
+
+optional<json> Routes::get_body(mg_connection* c, mg_http_message* hm, bool send_err){
+    if (hm == nullptr || hm->body.buf == nullptr || hm->body.len == 0) {
+        if(send_err){
+            mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_json\"}\n");
+        }
+        return nullopt;
+    }
+    try {
+        json j = json::parse(hm->body.buf, hm->body.buf + hm->body.len);
+        if (!j.is_object()) {
+            if(send_err){
+                mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+            }
+            return nullopt;
+        }
+        return j;
+    } catch (const json::parse_error&) {
+        if(send_err){
+            mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_json\"}\n");
+        }
+        return nullopt;
+    }
+}

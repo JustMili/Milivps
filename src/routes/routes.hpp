@@ -6,23 +6,16 @@
 #include <string>
 #include <unordered_map>
 #include <array>
+#include <json.hpp>
 using namespace std;
-
+using json = nlohmann::json;
 //ou fuck i should have made classes for some the server database too...
 //eh too late now, it's just messier not "wrong"
 //nvm i am making clases for everything now
 
-struct is_valid_rsp{
-    string id="";
-    bool rsp=0;
-};
-
 //yeah i upgraded to unordered_map
 //and no i will not change the parser for confg files
-struct req_body{
-    unordered_map<string, string> values;
-    vector<string> missing;
-};
+//oh it looks like i added nlohmann json
 
 class Routes{
     public:
@@ -41,11 +34,12 @@ class Routes{
         const startup_config& config_;
         Server_db& servers_;
         User_db& users_;
+        bool is_valid(struct mg_connection* c, struct mg_http_message* hm, const string& id, bool target=0, bool send_err=true);
+        optional<json> get_body(mg_connection* c, mg_http_message* hm, bool send_err=true);
+
         void health(mg_connection* c, mg_http_message* hm);
-        is_valid_rsp is_valid(struct mg_connection* c, struct mg_http_message* hm, bool send_err=true);
-        req_body get_vars(struct mg_http_message* hm, vector<string>&input);
-
         void add_server(mg_connection* c, mg_http_message* hm);
+        void add_user(mg_connection* c, mg_http_message* hm);
 
-        static const array<Entry, 2> routes_;
+        static const array<Entry, 3> routes_;
 };
