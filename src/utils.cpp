@@ -74,7 +74,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "logs"};
+    vector<string> onetime = {"servers", "users", "logs", "names"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
@@ -199,9 +199,19 @@ string rand_4_digit(){
     return res;
 }
 
-string_view trim_sv(string_view sv) {
+string_view trim_sv(string_view sv) {//REMEMBER JUST FOR NO MEMORY CHECKS
     constexpr string_view ws = " \t\r\n";
     sv.remove_prefix(min(sv.size(), sv.find_first_not_of(ws)));
     sv.remove_suffix(sv.size() - min(sv.size(), sv.find_last_not_of(ws) + 1));
     return sv;
+}
+
+string trim(const std::string& s) {
+    const string ws = " \t\r\n";
+    const auto first = s.find_first_not_of(ws);
+    if (first == string::npos) {
+        return "";
+    }
+    const auto last = s.find_last_not_of(ws);
+    return s.substr(first, last - first + 1);
 }

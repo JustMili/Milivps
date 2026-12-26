@@ -7,6 +7,7 @@
 #include <unordered_map>
 #include <array>
 #include <json.hpp>
+#include "databases/names.hpp"
 using namespace std;
 using json = nlohmann::json;
 //ou fuck i should have made classes for some the server database too...
@@ -19,7 +20,7 @@ using json = nlohmann::json;
 
 class Routes{
     public:
-        Routes(const startup_config& config, Server_db& servers, User_db& users);
+        Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names);
 
         using Handler = void (Routes::*)(mg_connection* c, mg_http_message* hm);
 
@@ -34,6 +35,8 @@ class Routes{
         const startup_config& config_;
         Server_db& servers_;
         User_db& users_;
+        Name_db& type_names_;
+        Name_db& level_names_;
         bool is_valid(struct mg_connection* c, struct mg_http_message* hm, const string& id, bool target=0, bool send_err=true);
         optional<json> get_body(mg_connection* c, mg_http_message* hm, bool send_err=true);
 

@@ -7,6 +7,7 @@
 //FUCK THE DEBUG FILES
 #include "routes/routes.hpp"
 #include "databases/db_primary.hpp"
+#include "databases/names.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -68,12 +69,17 @@ int main() {
         return 1;
     }
 
+    Name_db type_names(config.data_folder+"/names/types.txt", "vps\n");
+    type_names.read_db();
+    Name_db level_names(config.data_folder+"/names/levels.txt", "admin\nmanager\nview_action\n");
+    level_names.read_db();
     Server_db servers(config.data_folder+"/servers");
     servers.read_db();
     User_db users(config.data_folder+"/users");
     users.read_db();
 
-    Routes router(config, servers, users);
+
+    Routes router(config, servers, users, type_names, level_names);
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
