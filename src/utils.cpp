@@ -215,3 +215,11 @@ string trim(const std::string& s) {
     const auto last = s.find_last_not_of(ws);
     return s.substr(first, last - first + 1);
 }
+
+
+uint64_t get_timestamp_seconds() {
+    const auto now = chrono::system_clock::now();
+    const auto epoch = now.time_since_epoch();
+    const auto seconds = chrono::duration_cast<chrono::seconds>(epoch);
+    return static_cast<uint64_t>(seconds.count());
+}

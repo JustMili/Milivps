@@ -33,7 +33,7 @@ struct server_info{
 //i am going to categorize actions into groups
 class User_db {
     public:
-        User_db(string p, size_t max);
+        User_db(string p, size_t max=250);
         void add_user(string name, int level=2);
         void read_db();
         void read_one(string id);
@@ -59,7 +59,7 @@ class User_db {
 
 class Server_db{
     public:
-        Server_db(string p, size_t max);
+        Server_db(string p, size_t max=2000);
         void add_server(string name, int type=0);
         void add_server_live(string name, int type=0);
         void read_db();

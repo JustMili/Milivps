@@ -464,3 +464,38 @@ void Server_db::delete_server(string id){
     }
     return;
 }
+
+void Server_db::update_timestamp(string id){
+    int i = get_server(id);
+    if(i == -1){
+        return;
+    }
+    int64_t now = get_timestamp_seconds();
+    size_t data_idx = servers_[i].extended_i;
+    sv_data_[data_idx].last_ping = now;
+
+    ifstream file(path_ + "/" + id);
+    if(!file){return;}
+
+    string line;
+    string c;
+    while(getline(file, line)){
+        if(strto_lower(line).find("last_timestamp") !=string::npos){
+            c += "LAST_TIMESTAMP=" + to_string(now) + "\n";
+        }else{
+            c += line + "\n";
+        }
+    }
+    file.close();
+    safe_write(path_ + "/" + id, c);
+}
+
+bool Server_db::is_online(string id){
+    uint64_t now = get_timestamp_seconds();
+    int i = get_server(id);
+    if(i==-1){return false;}
+    if (now < sv_data_[servers_[i].extended_i].last_ping) {
+        return false;
+    }
+    return !((now)-sv_data_[servers_[i].extended_i].last_ping>=60);
+}

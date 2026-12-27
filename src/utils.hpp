@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <cstdint>
 using namespace std;
 
 struct startup_config{
@@ -39,3 +40,4 @@ data_read universal_reader(string path);
 
 string_view trim_sv(string_view sv);
 string trim(const std::string& s);
+uint64_t get_timestamp_seconds();
