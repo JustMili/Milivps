@@ -80,7 +80,7 @@ bool User_db::is_allowed(string id,string group, string action){
 void User_db::read_db(){
     int itt = 0;
     for (const auto& entry : directory_iterator(path_)) {
-        if(!(itt<max_)){break;}
+        if(!(static_cast<size_t>(itt)<max_)){break;}
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             user_refr temp;
@@ -288,7 +288,7 @@ void Server_db::_sort_yourself(){
 void Server_db::read_db(){
     int itt =0;
     for (const auto& entry : directory_iterator(path_)) {
-        if(!(itt<max_)){break;}
+        if(!(static_cast<size_t>(itt)<max_)){break;}
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             server temp;

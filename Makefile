@@ -10,7 +10,7 @@ TARGET    := $(BUILD_DIR)/server
 C_SRC     := third_party/mongoose.c
 C_OBJ     := $(BUILD_DIR)/mongoose.o
 
-CXX_SRCS  := src/main.cpp src/utils.cpp src/auth.cpp src/routes/routes.cpp src/routes/manage_db.cpp src/databases/db_primary.cpp src/databases/names.cpp
+CXX_SRCS  := src/main.cpp src/utils.cpp src/auth.cpp src/routes/routes.cpp src/routes/manage_db.cpp src/databases/db_primary.cpp src/databases/names.cpp src/art/art.cpp
 CXX_OBJS  := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(CXX_SRCS))
 DEPS      := $(C_OBJ:.o=.d) $(CXX_OBJS:.o=.d)
 

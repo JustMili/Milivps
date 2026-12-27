@@ -8,6 +8,7 @@
 #include "routes/routes.hpp"
 #include "databases/db_primary.hpp"
 #include "databases/names.hpp"
+#include "art/art.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -90,6 +91,8 @@ int main() {
         cerr <<"Failed to start HTTPS listener on " <<url<<endl;
         return 1;
     }
+
+    startup_title();
     
     cout<<"Http/s server running on "<<url<<endl;
     //ENDL TO FORCE DISPLAY OUTPUT

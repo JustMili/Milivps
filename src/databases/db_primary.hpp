@@ -23,7 +23,7 @@ struct server{
 
 struct server_info{
     string auth="";
-    int64_t last_ping=-1;//i heard it's better than long long
+    uint64_t last_ping=-1;//i heard it's better than long long
     int type=-1;
 };
 //i am so fucking tired so for now there are 2 types of users:
