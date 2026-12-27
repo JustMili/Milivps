@@ -69,6 +69,9 @@ int main() {
         return 1;
     }
 
+    //it's a bad system for names i knwo i know
+    //but it was easy to code and it isn't too slow
+    //and i am too lazy
     Name_db type_names(config.data_folder+"/names/types.txt", "vps\n");
     type_names.read_db();
     Name_db level_names(config.data_folder+"/names/levels.txt", "admin\nmanager\nview_action\n");

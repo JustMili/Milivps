@@ -7,11 +7,13 @@
 #include <algorithm>
 #include <filesystem>
 #include <charconv>
+#include <fstream>
 using namespace std::filesystem;
 using namespace std;
 
-User_db::User_db(string p){
+User_db::User_db(string p, size_t max){
     path_=p;
+    max_=max;
 }
 
 bool User_db::user_comp(const user_refr& a, const user_refr& b){
@@ -63,7 +65,10 @@ void User_db::add_user_live(string name, int level){
 bool User_db::is_allowed(string id,string group, string action){
     if(id=="DEBUG"){return 1;}
     int i = get_user(id);
-    int level = usr_data_[i].level;
+    if(i==-1){
+        return 0;
+    }
+    int level = usr_data_[users_[i].extended_i].level;
     if(level==0){return 1;}
     if(group=="user"){
         if(level == 1 || level == 2){return 0;}
@@ -73,7 +78,9 @@ bool User_db::is_allowed(string id,string group, string action){
 }
 
 void User_db::read_db(){
+    int itt = 0;
     for (const auto& entry : directory_iterator(path_)) {
+        if(!(itt<max_)){break;}
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             user_refr temp;
@@ -90,8 +97,29 @@ void User_db::read_db(){
             usr_data_.push_back(temp2);
             temp.extended_i=usr_data_.size()-1;
             users_.push_back(temp);
+            itt++;
         }
     }
+    _sort_yourself();
+    return;
+}
+
+void User_db::read_one(string id){
+    data_read file_c = universal_reader(path_+"/"+id);
+    user_refr temp;
+    user_info temp2;
+    for(size_t i =0; i<file_c.names.size(); i++){
+        if(file_c.names[i] == "id"){
+            temp.id=file_c.values[i];
+        }else if(file_c.names[i]=="auth"){
+            temp2.auth=file_c.values[i];
+        }else if(file_c.names[i]=="level"){
+            temp2.level=stoi(file_c.values[i]);
+        }
+    }
+    usr_data_.push_back(temp2);
+    temp.extended_i=usr_data_.size()-1;
+    users_.push_back(temp);
     _sort_yourself();
     return;
 }
@@ -100,12 +128,90 @@ bool User_db::user_id_comp(const user_refr& a, const string&id){
     return a.id<id;
 }
 
+bool User_db::min_comp(user_refr&a, user_refr&b){
+    return a.last_tick<b.last_tick;
+}
+
+int User_db::get_min_called(){
+    auto it = min_element(users_.begin(), users_.end(), min_comp);
+    int index = distance(users_.begin(), it);
+    return index;
+}
+
+void User_db::replace(string id, int i_small, int i_big){
+    if(i_small==-1|| i_big == -1){
+        cerr<<"ERROR: invalid index at replace"<<endl;
+        return;
+    }
+    user_refr temp;
+    user_info temp2;
+    data_read file_c = universal_reader(path_+"/"+id);
+    for(size_t i =0; i<file_c.names.size(); i++){
+        if(file_c.names[i] == "id"){
+            temp.id=file_c.values[i];
+        }else if(file_c.names[i]=="auth"){
+            temp2.auth=file_c.values[i];
+        }else if(file_c.names[i]=="level"){
+            temp2.level=stoi(file_c.values[i]);
+        }
+    }
+    usr_data_[i_big]=temp2;
+    temp.extended_i=i_big;
+    users_[i_small]=temp;
+    _sort_yourself();
+    return;
+}
+
 int User_db::get_user(string id){
-    auto it = lower_bound(users_.begin(), users_.end(), id, user_id_comp);
-    if (it == users_.end() || it->id != id){
+    //this function is meant to be used after read functions are called
+    if(users_.empty()){
         return -1;
     }
-    return static_cast<int>(it - users_.begin());
+    auto it = lower_bound(users_.begin(), users_.end(), id, user_id_comp);
+    if (it == users_.end() || it->id != id){
+        //return -1;
+        ifstream file(path_+"/"+id);
+        if(!file){
+            return -1;
+        }
+        file.close();
+        if(users_.size()>= max_ ){
+            int s = get_min_called();
+            int b = users_[s].extended_i;
+            replace(id, s, b);
+            return get_user(id);
+        }else{
+            read_one(id);
+            return get_user(id);
+        }
+    }
+    int rsp = static_cast<int>(it - users_.begin());
+    tick_++;
+    users_[rsp].last_tick=tick_;
+    return rsp;
+}
+
+void User_db::delete_user(string id){
+    try{
+        if(!filesystem::remove(path_+"/"+id)){
+            cerr<<"WARNING: delete_user wass called on id: "<<id<<" but user file didn't exist."<<endl;
+        }
+    }catch (const filesystem::filesystem_error& err) {
+        std::cerr << "ERROR at action delete_user id: "<<id<<" error: " << err.what() << endl;
+    }
+    int index = get_user(id);
+    if(index==-1){
+        return;
+    }
+    int i2 = users_[index].extended_i;
+    users_.erase(users_.begin()+index);
+    usr_data_.erase(usr_data_.begin()+i2);
+    for (auto& u :users_) {
+        if (u.extended_i > i2) {
+            u.extended_i--;
+        }
+    }
+    return;
 }
 
 void User_db::debug_vector_size(){
@@ -119,7 +225,7 @@ bool User_db::is_valid(string id, string auth){
     if(idx == -1){
         return 0;
     }
-    if(usr_data_[users_[idx].extended_i].auth == auth){
+    if(usr_data_[users_[idx].extended_i].auth == auth && auth!=""){
         return 1;
     }
     return 0;
@@ -127,8 +233,9 @@ bool User_db::is_valid(string id, string auth){
 
 //Servers:
 
-Server_db::Server_db(string p){
+Server_db::Server_db(string p, size_t max){
     path_=p;
+    max_=max;
 }
 
 void Server_db::add_server(string name, int type){
@@ -179,7 +286,9 @@ void Server_db::_sort_yourself(){
 }
 
 void Server_db::read_db(){
+    int itt =0;
     for (const auto& entry : directory_iterator(path_)) {
+        if(!(itt<max_)){break;}
         if (entry.is_regular_file()) {
             data_read file_c = universal_reader(entry.path().string());
             server temp;
@@ -196,12 +305,13 @@ void Server_db::read_db(){
                         temp2.last_ping=-1;
                     }
                 }else if(file_c.names[i]=="type"){
-                    temp2.level=stoi(file_c.values[i]);
+                    temp2.type=stoi(file_c.values[i]);
                 }
             }
             sv_data_.push_back(temp2);
             temp.extended_i=sv_data_.size()-1;
             servers_.push_back(temp);
+            itt++;
         }
     }
     _sort_yourself();
@@ -225,7 +335,7 @@ void Server_db::debug_vector_size(){
     return;
 }
 
-int64_t Server_db::get_timestamp(string id){
+int64_t Server_db::get_timestamp(string id){//MAKE SURE ID EXISTS
     return sv_data_[servers_[get_server(id)].extended_i].last_ping;
 }
 
@@ -235,7 +345,7 @@ bool Server_db::is_valid(string id, string auth){
     if(idx == -1){
         return 0;
     }
-    if(sv_data_[servers_[idx].extended_i].auth == auth){
+    if(sv_data_[servers_[idx].extended_i].auth == auth && auth!=""){
         return 1;
     }
     return 0;

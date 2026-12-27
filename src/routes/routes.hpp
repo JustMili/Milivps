@@ -43,6 +43,16 @@ class Routes{
         void health(mg_connection* c, mg_http_message* hm);
         void add_server(mg_connection* c, mg_http_message* hm);
         void add_user(mg_connection* c, mg_http_message* hm);
+        void delete_server(mg_connection* c, mg_http_message* hm);
+        void delete_user(mg_connection* c, mg_http_message* hm);
 
+        void ping_yourself(mg_connection* c, mg_http_message* hm);
+        void is_online(mg_connection* c, mg_http_message* hm);
+
+        void set_name(mg_connection* c, mg_http_message* hm);
+        void delete_name(mg_connection* c, mg_http_message* hm);
+        void get_names_size(mg_connection* c, mg_http_message* hm);
+        void get_name_list(mg_connection* c, mg_http_message* hm);
+        
         static const array<Entry, 3> routes_;
 };
