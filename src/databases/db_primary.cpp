@@ -322,12 +322,99 @@ bool Server_db::comp_search_id(const server& a, const string&id){
     return a.id<id;
 }
 
+bool Server_db::min_comp(server&a, server&b){
+    return a.last_tick<b.last_tick;
+}
+
+int Server_db::get_min_called(){
+    auto it = min_element(servers_.begin(), servers_.end(), min_comp);
+    int index = distance(servers_.begin(), it);
+    return index;
+}
+
+void Server_db::replace(string id, int i_small, int i_big){
+    if(i_small==-1|| i_big == -1){
+        cerr<<"ERROR: invalid index at replace"<<endl;
+        return;
+    }
+    server temp;
+    server_info temp2;
+    data_read file_c = universal_reader(path_+"/"+id);
+    for(size_t i =0; i<file_c.names.size(); i++){
+        if(file_c.names[i] == "id"){
+            temp.id=file_c.values[i];
+        }else if(file_c.names[i]=="auth"){
+            temp2.auth=file_c.values[i];
+        }else if(file_c.names[i]=="type"){
+            temp2.type=stoi(file_c.values[i]);
+        }else if(file_c.names[i]=="last_timestamp"){
+            auto [ptr, ec] =from_chars(file_c.values[i].data(), file_c.values[i].data()+file_c.values[i].size(), temp2.last_ping);
+            if(!(ec == std::errc() && ptr == file_c.values[i].data()+file_c.values[i].size())){
+                cout<<"WARNING: invalid last_timestamp. switched to default value:-1"<<endl;
+                temp2.last_ping=-1;
+            }
+        }
+    }
+    sv_data_[i_big]=temp2;
+    temp.extended_i=i_big;
+    servers_[i_small]=temp;
+    _sort_yourself();
+    return;
+}
+
+void Server_db::read_one(string id){
+    data_read file_c = universal_reader(path_+"/"+id);
+    server temp;
+    server_info temp2;
+    for(size_t i =0; i<file_c.names.size(); i++){
+        if(file_c.names[i] == "id"){
+            temp.id=file_c.values[i];
+        }else if(file_c.names[i]=="auth"){
+            temp2.auth=file_c.values[i];
+        }else if(file_c.names[i]=="type"){
+            temp2.type=stoi(file_c.values[i]);
+        }else if(file_c.names[i]=="last_timestamp"){
+            auto [ptr, ec] =from_chars(file_c.values[i].data(), file_c.values[i].data()+file_c.values[i].size(), temp2.last_ping);
+            if(!(ec == std::errc() && ptr == file_c.values[i].data()+file_c.values[i].size())){
+                cout<<"WARNING: invalid last_timestamp. switched to default value:-1"<<endl;
+                temp2.last_ping=-1;
+            }
+        }
+    }
+    sv_data_.push_back(temp2);
+    temp.extended_i=sv_data_.size()-1;
+    servers_.push_back(temp);
+    _sort_yourself();
+    return;
+}
+
 int Server_db::get_server(string id){
-    auto it = lower_bound(servers_.begin(), servers_.end(), id, comp_search_id);
-    if (it == servers_.end() || it->id != id){
+    //this function is meant to be used after read functions are called
+    if(servers_.empty()){
         return -1;
     }
-    return static_cast<int>(it - servers_.begin());
+    auto it = lower_bound(servers_.begin(), servers_.end(), id, comp_search_id);
+    if (it == servers_.end() || it->id != id){
+        //return -1;
+        ifstream file(path_+"/"+id);
+        if(!file){
+            return -1;
+        }
+        file.close();
+        if(servers_.size()>= max_ ){
+            int s = get_min_called();
+            int b = servers_[s].extended_i;
+            replace(id, s, b);
+            return get_server(id);
+        }else{
+            read_one(id);
+            return get_server(id);
+        }
+    }
+    int rsp = static_cast<int>(it - servers_.begin());
+    tick_++;
+    servers_[rsp].last_tick=tick_;
+    return rsp;
 }
 
 void Server_db::debug_vector_size(){
@@ -336,7 +423,11 @@ void Server_db::debug_vector_size(){
 }
 
 int64_t Server_db::get_timestamp(string id){//MAKE SURE ID EXISTS
-    return sv_data_[servers_[get_server(id)].extended_i].last_ping;
+    int idx = get_server(id);
+    if(idx==-1){
+        return -1;
+    }
+    return sv_data_[servers_[idx].extended_i].last_ping;
 }
 
 bool Server_db::is_valid(string id, string auth){
@@ -349,4 +440,27 @@ bool Server_db::is_valid(string id, string auth){
         return 1;
     }
     return 0;
+}
+
+void Server_db::delete_server(string id){
+    try{
+        if(!filesystem::remove(path_+"/"+id)){
+            cerr<<"WARNING: delete_server wass called on id: "<<id<<" but server file didn't exist."<<endl;
+        }
+    }catch (const filesystem::filesystem_error& err) {
+        std::cerr << "ERROR at action delete_server id: "<<id<<" error: " << err.what() << endl;
+    }
+    int index = get_server(id);
+    if(index==-1){
+        return;
+    }
+    int i2 = servers_[index].extended_i;
+    servers_.erase(servers_.begin()+index);
+    sv_data_.erase(sv_data_.begin()+i2);
+    for (auto& u :servers_) {
+        if (u.extended_i > i2) {
+            u.extended_i--;
+        }
+    }
+    return;
 }

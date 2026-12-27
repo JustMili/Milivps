@@ -65,17 +65,23 @@ class Server_db{
         void read_db();
         int get_server(string id);
         void debug_vector_size();
+        void replace(string id, int i_small, int i_big);
+        void read_one(string id);
         
         int64_t get_timestamp(string id);
         bool is_valid(string id, string auth);
         void delete_server(string id);
         bool is_online(string id);
+        void update_timestamp(string id);
     private:
         void _sort_yourself();
         static bool server_comp(const server& a, const server& b);
         static bool comp_search_id(const server& a, const string&id);
+        static bool min_comp(server&a, server&b);
+        int get_min_called();
         vector<server> servers_;
         vector<server_info> sv_data_;
         string path_;
         size_t max_;
+        uint64_t tick_=0;
 };
