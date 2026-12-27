@@ -7,6 +7,8 @@ using namespace std;
 struct startup_config{
     string port;
     string data_folder="data_folder";
+    size_t max_users=250;
+    size_t max_servers=2000;
 };
 
 struct name_data_content {

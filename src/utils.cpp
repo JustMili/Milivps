@@ -14,6 +14,7 @@
 #include <sstream>
 #include <iomanip>
 #include <vector>
+#include <charconv>
 
 #ifdef _WIN32
 #include <io.h>
@@ -47,6 +48,18 @@ startup_config read_config(std::string config_path){
         }
         else if(line_data.name=="port"){
             out.port=line_data.data;
+        }else if(line_data.name=="max_ram_users"){
+            size_t r=0;
+            auto [ptr, ec] = from_chars(line_data.data.data(), line_data.data.data() + line_data.data.size(), r);
+            if (ec == errc() && ptr == line_data.data.data() + line_data.data.size()) {
+                out.max_users=r;
+            }
+        }else if(line_data.name=="max_ram_servers"){
+            size_t r=0;
+            auto [ptr, ec] = from_chars(line_data.data.data(), line_data.data.data() + line_data.data.size(), r);
+            if (ec == errc() && ptr == line_data.data.data() + line_data.data.size()) {
+                out.max_servers=r;
+            }
         }
     }
     return out;
@@ -74,7 +87,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "logs", "names"};
+    vector<string> onetime = {"servers", "users", "names"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
