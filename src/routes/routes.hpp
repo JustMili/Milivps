@@ -53,6 +53,7 @@ class Routes{
         void delete_name(mg_connection* c, mg_http_message* hm);
         void get_names_size(mg_connection* c, mg_http_message* hm);
         void get_name_list(mg_connection* c, mg_http_message* hm);
+        void get_name(mg_connection* c, mg_http_message* hm);
         
         static const array<Entry, 3> routes_;
 };

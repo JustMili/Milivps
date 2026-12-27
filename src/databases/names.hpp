@@ -11,7 +11,7 @@ class Name_db{
         void delete_name(int type);
         void disk_update();
         void set_name(int type, string nm);
-        string get_names();
+        vector<string> get_names();
         void empty_list();
         size_t size_names();
     private:

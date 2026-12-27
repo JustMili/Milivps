@@ -94,7 +94,7 @@ int main() {
 
     startup_title();
     
-    cout<<"Http/s server running on "<<url<<endl;
+    cout<<"HTTP server running on "<<url<<endl;
     //ENDL TO FORCE DISPLAY OUTPUT
     
     for (;;) {

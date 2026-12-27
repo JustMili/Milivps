@@ -111,7 +111,7 @@ void Name_db::empty_list(){
     return;
 }
 
-string Name_db::get_names(){
+vector<string> Name_db::get_names(){
     ifstream file(path_);
     if(!file){
         cerr<<"Name_db error at get_names: can't open file"<<endl;
@@ -119,9 +119,9 @@ string Name_db::get_names(){
     }
 
     string line;
-    string rsp="";
+    vector<string> rsp;
     while(getline(file, line)){
-        rsp+=line+"\n";
+        rsp.push_back(trim(line));
     }
     return rsp;
 }
