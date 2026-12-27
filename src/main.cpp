@@ -73,9 +73,7 @@ int main() {
     //but it was easy to code and it isn't too slow
     //and i am too lazy
     Name_db type_names(config.data_folder+"/names/types.txt", "vps\n");
-    type_names.read_db();
     Name_db level_names(config.data_folder+"/names/levels.txt", "admin\nmanager\nview_action\n");
-    level_names.read_db();
     Server_db servers(config.data_folder+"/servers");
     servers.read_db();
     User_db users(config.data_folder+"/users");
