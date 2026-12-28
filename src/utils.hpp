@@ -2,7 +2,9 @@
 #include <string>
 #include <vector>
 #include <cstdint>
+#include "json.hpp"
 using namespace std;
+using json = nlohmann::json;
 
 struct startup_config{
     string port;

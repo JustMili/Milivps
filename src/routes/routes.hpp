@@ -19,6 +19,11 @@ using json = nlohmann::json;
 //and no i will not change the parser for confg files
 //oh it looks like i added nlohmann json
 
+struct auth_valid{
+    string auth;
+    bool r=0;
+};
+
 class Routes{
     public:
         Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names,
@@ -42,6 +47,7 @@ class Routes{
         Wake_db& wake_;
         bool is_valid(struct mg_connection* c, struct mg_http_message* hm, const string& id, bool target=0, bool send_err=true);
         optional<json> get_body(mg_connection* c, mg_http_message* hm, bool send_err=true);
+        auth_valid return_is_valid(struct mg_connection* c, struct mg_http_message* hm, const string &id, bool target=0, bool send_err=true);
 
         void health(mg_connection* c, mg_http_message* hm);
         void add_server(mg_connection* c, mg_http_message* hm);
@@ -50,7 +56,7 @@ class Routes{
         void delete_user(mg_connection* c, mg_http_message* hm);
         //for list servers/users just list dir and hope for the best
         void list_servers(mg_connection* c, mg_http_message* hm);
-        void list_users(mg_connection* c, mg_http_message* hm);  
+        void list_users(mg_connection* c, mg_http_message* hm);
 
         void ping_yourself(mg_connection* c, mg_http_message* hm);
         void is_online(mg_connection* c, mg_http_message* hm);
@@ -68,5 +74,5 @@ class Routes{
         void remove_wake_mac(mg_connection* c, mg_http_message* hm);
         void list_mac(mg_connection* c, mg_http_message* hm);
 
-        static const array<Entry, 3> routes_;
+        static const array<Entry, 20> routes_;
 };

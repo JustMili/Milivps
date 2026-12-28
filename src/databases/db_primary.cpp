@@ -231,6 +231,17 @@ bool User_db::is_valid(string id, string auth){
     return 0;
 }
 
+vector<string> User_db::list_users(){
+    vector<string> res;
+    for (const auto& entry : directory_iterator(path_)) {
+        if (entry.is_regular_file()) {
+            res.push_back(entry.path().filename().string());
+        }
+    }
+
+    return res;
+}
+
 //Servers:
 
 Server_db::Server_db(string p, size_t max){
@@ -498,4 +509,15 @@ bool Server_db::is_online(string id){
         return false;
     }
     return !((now)-sv_data_[servers_[i].extended_i].last_ping>=60);
+}
+
+vector<string> Server_db::list_servers(){
+    vector<string> res;
+    for (const auto& entry : directory_iterator(path_)) {
+        if (entry.is_regular_file()) {
+            res.push_back(entry.path().filename().string());
+        }
+    }
+
+    return res;
 }

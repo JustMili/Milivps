@@ -8,10 +8,31 @@
 using namespace std;
 using json = nlohmann::json;
 
-const array<Routes::Entry, 3> Routes::routes_{{
+const array<Routes::Entry, 20> Routes::routes_{{
     {"GET",  "/health",     &Routes::health},
-    {"POST", "/add_server", &Routes::add_server},
-    {"POST", "/add_user", &Routes::add_user}
+    {"POST", "/api/add_server", &Routes::add_server},
+    {"POST", "/api/add_user", &Routes::add_user},
+    {"POST", "/api/delete_server", &Routes::delete_server},
+    {"POST", "/api/delete_user", &Routes::delete_user},
+
+    {"GET", "/api/list_servers", &Routes::list_servers},
+    {"GET", "/api/list_users", &Routes::list_users},
+
+    {"POST", "/api/ping_yourself", &Routes::ping_yourself},
+    {"GET", "/api/is_online", &Routes::is_online},
+
+    {"POST", "/api/set_name", &Routes::set_name},
+    {"POST", "/api/delete_name", &Routes::delete_name},
+    {"GET", "/api/get_names_size", &Routes::get_names_size},
+    {"GET", "/api/get_name_list", &Routes::get_name_list},
+    {"GET", "/api/get_name", &Routes::get_name},
+
+    {"POST", "/api/make_wake_config", &Routes::make_wake_config},
+    {"POST", "/api/add_wake_acces", &Routes::add_wake_acces},
+    {"POST", "/api/remove_wake_access", &Routes::remove_wake_access},
+    {"POST", "/api/add_wake_mac", &Routes::add_wake_mac},
+    {"POST", "/api/remove_wake_mac", &Routes::remove_wake_mac},
+    {"GET", "/api/list_mac", &Routes::list_mac}
 }};
 
 void Routes::send(struct mg_connection* c, struct mg_http_message* hm) {
@@ -118,4 +139,48 @@ optional<json> Routes::get_body(mg_connection* c, mg_http_message* hm, bool send
         }
         return nullopt;
     }
+}
+
+auth_valid Routes::return_is_valid(struct mg_connection* c, struct mg_http_message* hm, const string &id, bool target, bool send_err){
+    auth_valid out;
+    struct mg_str* auth_hdr = mg_http_get_header(hm, "Authorization");
+    if (auth_hdr == nullptr || auth_hdr->len == 0) {
+        if(send_err){
+            mg_http_reply(c, 401, "Content-Type: application/json\r\n",
+                      "{\"error\":\"missing_auth\"}\n");
+        }
+        return out;
+    }
+
+    string_view auth_view = trim_sv(string_view(auth_hdr->buf, auth_hdr->len));
+    constexpr string_view prefix = "Bearer ";
+
+    if (auth_view.rfind(prefix, 0) != 0) {//FOR README: CASE SENSITIVE. NOW LOWERCASE B
+        if (send_err) {
+            mg_http_reply(c, 401, "Content-Type: application/json\r\n",
+                        "{\"error\":\"invalid_auth_scheme\"}\n");
+        }
+        return out;
+    }
+
+    auth_view.remove_prefix(prefix.size());
+    auth_view = trim_sv(auth_view);
+    string auth(auth_view);
+
+    if(auth.empty() || id.empty()){
+        if(send_err){
+            mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"empty_fields\"}\n");
+        }
+        return out;
+    }
+    if(target==0){
+        out.r= users_.is_valid(id, auth);
+        out.auth=auth;
+        return out;
+    }else if(target==1){
+        out.r= servers_.is_valid(id, auth);
+        out.auth=auth;
+        return out;
+    }
+    return out;
 }

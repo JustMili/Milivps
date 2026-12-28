@@ -181,3 +181,58 @@ void Routes::is_online(mg_connection* c, mg_http_message* hm){
     return;
 }
 
+void Routes::list_servers(mg_connection* c, mg_http_message* hm){
+    auto body_opt = get_body(c, hm);
+    if(!body_opt) return;
+    const json& body=*body_opt;
+
+    if(!body.contains("id") || !body["id"].is_string()){
+        mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+    }
+
+    string id = body["id"];
+    bool r= is_valid(c, hm, id);
+    if(!r){
+        mg_http_reply(c, 401, "Content-Type: application/json\r\n","{\"error\":\"unauthorized\"}\n");
+        return;
+    }
+    if(!users_.is_allowed(id, "servers", "info")){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
+        return;
+    }
+
+    json j;
+    j["servers"]=servers_.list_servers();
+
+    string json_rsp = j.dump();
+    mg_http_reply(c, 201, "Content-Type: application/json\r\n", "%s\n", json_rsp.c_str());
+    return;
+}
+
+void Routes::list_users(mg_connection* c, mg_http_message* hm){
+    auto body_opt = get_body(c, hm);
+    if(!body_opt) return;
+    const json& body=*body_opt;
+
+    if(!body.contains("id") || !body["id"].is_string()){
+        mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+    }
+
+    string id = body["id"];
+    bool r= is_valid(c, hm, id);
+    if(!r){
+        mg_http_reply(c, 401, "Content-Type: application/json\r\n","{\"error\":\"unauthorized\"}\n");
+        return;
+    }
+    if(!users_.is_allowed(id, "users", "info")){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
+        return;
+    }
+
+    json j;
+    j["users"]=users_.list_users();
+
+    string json_rsp = j.dump();
+    mg_http_reply(c, 201, "Content-Type: application/json\r\n", "%s\n", json_rsp.c_str());
+    return;
+}

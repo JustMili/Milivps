@@ -44,6 +44,7 @@ class User_db {
         bool is_valid(string id, string auth);
         bool is_allowed(string id, string group, string action);
         void delete_user(string id);
+        vector<string> list_users();
     private:
         void _sort_yourself();
         static bool user_id_comp(const user_refr& a, const string&id);
@@ -67,6 +68,7 @@ class Server_db{
         void debug_vector_size();
         void replace(string id, int i_small, int i_big);
         void read_one(string id);
+        vector<string> list_servers();
         
         int64_t get_timestamp(string id);
         bool is_valid(string id, string auth);
