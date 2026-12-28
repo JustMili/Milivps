@@ -13,8 +13,6 @@
 
 using namespace std;
 const bool s_tls = false;
-static struct mg_str s_cert;
-static struct mg_str s_key;
 
 static void fn(struct mg_connection *c, int ev, void *ev_data) {
     if (ev == MG_EV_ACCEPT) {
@@ -82,13 +80,11 @@ int main() {
     users.read_db();
     Wake_db wake(config.data_folder+"/wake");
 
-    Routes router(config, servers, users, type_names, level_names);
+    Routes router(config, servers, users, type_names, level_names, wake);
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
         mg_mgr_free(&mgr);
-        mg_free(s_cert.buf);
-        mg_free(s_key.buf);
         cerr <<"Failed to start HTTPS listener on " <<url<<endl;
         return 1;
     }
@@ -104,7 +100,5 @@ int main() {
 
     //End clean
     mg_mgr_free(&mgr);
-    mg_free(s_cert.buf);
-    mg_free(s_key.buf);
     return 0;
 }

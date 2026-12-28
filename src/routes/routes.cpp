@@ -46,8 +46,10 @@ void Routes::send(struct mg_connection* c, struct mg_http_message* hm) {
     mg_http_reply(c, 404, "", "Not found\n");
 }
 
-Routes::Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names)
-    : config_(config), servers_(servers), users_(users), type_names_(type_names), level_names_(level_names) {
+Routes::Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names,
+    Wake_db& wake)
+    : config_(config), servers_(servers), users_(users), type_names_(type_names), level_names_(level_names),
+    wake_(wake) {
 }
 
 void Routes::health(mg_connection* c, mg_http_message* hm) {

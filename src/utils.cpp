@@ -15,6 +15,7 @@
 #include <iomanip>
 #include <vector>
 #include <charconv>
+#include "json.hpp"
 
 #ifdef _WIN32
 #include <io.h>
@@ -26,6 +27,7 @@
 using namespace std;
 using namespace filesystem;
 using namespace chrono;
+using json = nlohmann::json;
 
 startup_config read_config(string config_path){
     ifstream file(config_path);
@@ -296,4 +298,10 @@ string normalize_mac(const string& mac, bool uppercase) {
     }
 
     return normalized;
+}
+
+bool is_array_of_strings(const json& j) {
+    return j.is_array() && all_of(j.begin(), j.end(), [](const json& elem) {
+        return elem.is_string();
+    });
 }

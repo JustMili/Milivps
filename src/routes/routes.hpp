@@ -8,6 +8,7 @@
 #include <array>
 #include <json.hpp>
 #include "databases/names.hpp"
+#include "databases/wake.hpp"
 using namespace std;
 using json = nlohmann::json;
 //ou fuck i should have made classes for some the server database too...
@@ -20,7 +21,8 @@ using json = nlohmann::json;
 
 class Routes{
     public:
-        Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names);
+        Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names,
+        Wake_db& wake);
 
         using Handler = void (Routes::*)(mg_connection* c, mg_http_message* hm);
 
@@ -37,6 +39,7 @@ class Routes{
         User_db& users_;
         Name_db& type_names_;
         Name_db& level_names_;
+        Wake_db& wake_;
         bool is_valid(struct mg_connection* c, struct mg_http_message* hm, const string& id, bool target=0, bool send_err=true);
         optional<json> get_body(mg_connection* c, mg_http_message* hm, bool send_err=true);
 
@@ -58,5 +61,12 @@ class Routes{
         void get_name_list(mg_connection* c, mg_http_message* hm);
         void get_name(mg_connection* c, mg_http_message* hm);
         
+        void make_wake_config(mg_connection* c, mg_http_message* hm);
+        void add_wake_acces(mg_connection* c, mg_http_message* hm);
+        void remove_wake_access(mg_connection* c, mg_http_message* hm);
+        void add_wake_mac(mg_connection* c, mg_http_message* hm);
+        void remove_wake_mac(mg_connection* c, mg_http_message* hm);
+        void list_mac(mg_connection* c, mg_http_message* hm);
+
         static const array<Entry, 3> routes_;
 };
