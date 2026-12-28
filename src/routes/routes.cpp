@@ -8,7 +8,7 @@
 using namespace std;
 using json = nlohmann::json;
 
-const array<Routes::Entry, 20> Routes::routes_{{
+const array<Routes::Entry, 25> Routes::routes_{{
     {"GET",  "/health",     &Routes::health},
     {"POST", "/api/add_server", &Routes::add_server},
     {"POST", "/api/add_user", &Routes::add_user},
@@ -32,7 +32,13 @@ const array<Routes::Entry, 20> Routes::routes_{{
     {"POST", "/api/remove_wake_access", &Routes::remove_wake_access},
     {"POST", "/api/add_wake_mac", &Routes::add_wake_mac},
     {"POST", "/api/remove_wake_mac", &Routes::remove_wake_mac},
-    {"GET", "/api/list_mac", &Routes::list_mac}
+    {"GET", "/api/list_mac", &Routes::list_mac},
+
+    {"POST", "/api/state_remove", &Routes::state_remove},
+    {"POST", "/api/state_add_acces", &Routes::state_add_acces},
+    {"POST", "/api/state_remove_acces", &Routes::state_remove_acces},
+    {"GET", "/api/get_state_value", &Routes::get_state_value},
+    {"POST", "/api/set_state_value", &Routes::set_state_value},
 }};
 
 void Routes::send(struct mg_connection* c, struct mg_http_message* hm) {

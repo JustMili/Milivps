@@ -170,6 +170,9 @@ int get_first_nonspace(string str){
 }
 
 int get_last_nonspace(string str){
+    if(str.empty()){
+        return 0;
+    }
     int r = 0;
     bool dif = true;
     if(str[str.length()-1]!=' '){

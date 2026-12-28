@@ -82,7 +82,7 @@ string Wake_db::make_wake(wake_file input){
             tow+=normalize_mac(input.macs[i])+"\n";
         }
     }
-    safe_write(path_+"/"+id, tow);
+    safe_write(id, tow);//error fix
     return id;
 }
 

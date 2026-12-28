@@ -17,5 +17,6 @@ void startup_title(){
 }
 
 void startup_info(){
-    cout<<"version: 0.1.0 (BETA)"<<endl;
+    cout<<"version: 0.1.0 (SUPER BETA)"<<endl;
+    //so much shit to add and fix i can't even call it beta
 }

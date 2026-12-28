@@ -73,4 +73,4 @@ certs/*.crt
 config.txt
 
 data_folder
-server
+milivps

@@ -7,6 +7,7 @@ void Routes::add_server(struct mg_connection* c, struct mg_http_message* hm) {
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -41,6 +42,7 @@ void Routes::add_user(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -76,6 +78,7 @@ void Routes::delete_server(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -109,6 +112,7 @@ void Routes::delete_user(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -142,6 +146,7 @@ void Routes::ping_yourself(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -188,6 +193,7 @@ void Routes::list_servers(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -216,6 +222,7 @@ void Routes::list_users(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];

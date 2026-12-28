@@ -47,7 +47,7 @@ int main() {
         cerr<<"Error while trying to read config from config.txt"<<endl;
         cout<<"WARNING: Switching to default values. Good luck with that!"<<endl;
     }
-    config.data_folder="data_folder";
+    //omg this whole time i overwritten by mistake the entire data_folder variable
 
     //README: https nah
     if(config.port==""){
@@ -75,9 +75,9 @@ int main() {
     //and i am too lazy
     Name_db type_names(config.data_folder+"/names/types.txt", "vps\n");
     Name_db level_names(config.data_folder+"/names/levels.txt", "admin\nmanager\nview_action\n");
-    Server_db servers(config.data_folder+"/servers");
+    Server_db servers(config.data_folder+"/servers", config.max_servers);
     servers.read_db();
-    User_db users(config.data_folder+"/users");
+    User_db users(config.data_folder+"/users", config.max_users);
     users.read_db();
     Wake_db wake(config.data_folder+"/wake");
     State_db states(config.data_folder+"/states");

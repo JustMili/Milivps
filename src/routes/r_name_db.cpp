@@ -7,6 +7,7 @@ void Routes::set_name(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -72,7 +73,7 @@ void Routes::delete_name(mg_connection* c, mg_http_message* hm){
     }
 
     string name=body["name"];
-    int index = body["index"];
+    int index = body["number"];
     if(name=="server_type"){
         type_names_.delete_name(index);
     }else if(name=="user_type"){
@@ -93,6 +94,7 @@ void Routes::get_names_size(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -136,6 +138,7 @@ void Routes::get_name_list(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -198,7 +201,7 @@ void Routes::get_name(mg_connection* c, mg_http_message* hm){
     }
 
     string name=body["name"];
-    int index = body["index"];
+    int index = body["number"];
     json j;
     if(name=="server_type"){
         j["value"]=type_names_.get_type_name(index);

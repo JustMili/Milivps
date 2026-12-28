@@ -31,10 +31,13 @@ void Routes::make_wake_config(mg_connection* c, mg_http_message* hm){
 
     wake_file out;
     out.acces=body["acces"];
-    out.macs=body["macs"];
-    wake_.make_wake(out);
+    out.macs=body["mac"];
+    string rsp=wake_.make_wake(out);
+    json j;
+    j["wake_id"]=rsp;
 
-    mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");
+    string json_rsp = j.dump();
+    mg_http_reply(c, 201, "Content-Type: application/json\r\n", "%s\n", json_rsp.c_str());
     return;
 }
 
@@ -196,3 +199,7 @@ void Routes::list_mac(mg_connection* c, mg_http_message* hm){
     mg_http_reply(c, 201, "Content-Type: application/json\r\n", "%s\n", json_rsp.c_str());
     return;
 }
+
+//looking back i think i was so tired i made auth_valid literally for no reason
+//i am too tired to check and i dont want to break anything sooo
+//for now it's better this way

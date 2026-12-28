@@ -81,5 +81,5 @@ class Routes{
         void state_remove_acces(mg_connection* c, mg_http_message* hm);
         void get_state_value(mg_connection* c, mg_http_message* hm);
         void set_state_value(mg_connection* c, mg_http_message* hm);
-        static const array<Entry, 20> routes_;
+        static const array<Entry, 25> routes_;
 };
