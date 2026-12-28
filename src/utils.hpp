@@ -43,3 +43,7 @@ data_read universal_reader(string path);
 string_view trim_sv(string_view sv);
 string trim(const std::string& s);
 uint64_t get_timestamp_seconds();
+
+string new_name(string path);
+bool is_valid_mac(string_view mac);
+string normalize_mac(const string& mac, bool uppercase = false);

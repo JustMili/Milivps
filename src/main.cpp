@@ -9,6 +9,7 @@
 #include "databases/db_primary.hpp"
 #include "databases/names.hpp"
 #include "art/art.hpp"
+#include "databases/wake.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -62,7 +63,7 @@ int main() {
         }else if(!ec){
             cout<<"Folder already exists"<<endl;
         }else{
-            cerr << "Error creating folder: " << ec.message() <<endl;
+            cerr << "ERROR while creating folder: " << ec.message() <<endl;
             return 1;
         }
     }
@@ -79,7 +80,7 @@ int main() {
     servers.read_db();
     User_db users(config.data_folder+"/users");
     users.read_db();
-
+    Wake_db wake(config.data_folder+"/wake");
 
     Routes router(config, servers, users, type_names, level_names);
     string url_str = string("http://0.0.0.0:") + config.port;

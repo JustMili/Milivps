@@ -24,10 +24,10 @@
 #define SYNC_FILE(f) fsync(fileno(f))
 #endif
 using namespace std;
-using namespace std::filesystem;
-using namespace std::chrono;
+using namespace filesystem;
+using namespace chrono;
 
-startup_config read_config(std::string config_path){
+startup_config read_config(string config_path){
     ifstream file(config_path);
 
     if(!file){
@@ -87,7 +87,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "names"};
+    vector<string> onetime = {"servers", "users", "names", "wake"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
@@ -106,7 +106,7 @@ bool safe_write(string path, string data) {
     string tmp = path;
     tmp += ".tmp";
 
-    FILE* f = std::fopen(tmp.c_str(), "wb");
+    FILE* f = fopen(tmp.c_str(), "wb");
     if (!f) return 0;
 
     if (fwrite(data.data(), 1, data.size(), f) != data.size() || fflush(f) != 0 || SYNC_FILE(f) != 0) {
@@ -219,7 +219,7 @@ string_view trim_sv(string_view sv) {//REMEMBER JUST FOR NO MEMORY CHECKS
     return sv;
 }
 
-string trim(const std::string& s) {
+string trim(const string& s) {
     const string ws = " \t\r\n";
     const auto first = s.find_first_not_of(ws);
     if (first == string::npos) {
@@ -235,4 +235,65 @@ uint64_t get_timestamp_seconds() {
     const auto epoch = now.time_since_epoch();
     const auto seconds = chrono::duration_cast<chrono::seconds>(epoch);
     return static_cast<uint64_t>(seconds.count());
+}
+
+string new_name(string path){
+    string timestamp = str_timestamp();
+    string rn = rand_4_digit();
+    string unr = to_string(get_unique_filename_nr(path));
+    string unique_file = path+"/"+unr;
+    string res = unique_file+rn+timestamp;
+    return res;
+}
+
+bool is_valid_mac(string_view mac) {
+    if (mac.size() == 17) {
+        char sep = mac[2];
+        if (sep != ':' && sep != '-') return false;
+
+        for (size_t i = 0; i < 17; ++i) {
+            if (i % 3 == 2) {
+                if (mac[i] != sep) return false;
+            } else {
+                if (!isxdigit(static_cast<unsigned char>(mac[i]))) return false;
+            }
+        }
+        return true;
+    }
+
+    if (mac.size() == 14) {
+        for (size_t i = 0; i < 14; ++i) {
+            if (i == 4 || i == 9) {
+                if (mac[i] != '.') return false;
+            } else {
+                if (!isxdigit(static_cast<unsigned char>(mac[i]))) return false;
+            }
+        }
+        return true;
+    }
+
+    return false;
+}
+
+string normalize_mac(const string& mac, bool uppercase) {
+    string clean;
+    clean.reserve(12);
+
+    for (unsigned char c : mac) {
+        if (c == ':' || c == '-' || c == '.') {
+            continue;
+        }
+        clean.push_back(uppercase ? toupper(c) : tolower(c));
+    }
+
+
+    string normalized;
+    normalized.reserve(17);
+    for (size_t i = 0; i < 12; i += 2) {
+        if (i > 0) normalized.push_back(':');
+        normalized.push_back(clean[i]);
+        normalized.push_back(clean[i + 1]);
+    }
+
+    return normalized;
 }

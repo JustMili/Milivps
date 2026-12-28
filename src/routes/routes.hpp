@@ -45,6 +45,9 @@ class Routes{
         void add_user(mg_connection* c, mg_http_message* hm);
         void delete_server(mg_connection* c, mg_http_message* hm);
         void delete_user(mg_connection* c, mg_http_message* hm);
+        //for list servers/users just list dir and hope for the best
+        void list_servers(mg_connection* c, mg_http_message* hm);
+        void list_users(mg_connection* c, mg_http_message* hm);  
 
         void ping_yourself(mg_connection* c, mg_http_message* hm);
         void is_online(mg_connection* c, mg_http_message* hm);
