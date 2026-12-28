@@ -9,6 +9,7 @@
 #include <json.hpp>
 #include "databases/names.hpp"
 #include "databases/wake.hpp"
+#include "databases/ram_states.hpp"
 using namespace std;
 using json = nlohmann::json;
 //ou fuck i should have made classes for some the server database too...
@@ -27,7 +28,7 @@ struct auth_valid{
 class Routes{
     public:
         Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names,
-        Wake_db& wake);
+        Wake_db& wake, State_db& states);
 
         using Handler = void (Routes::*)(mg_connection* c, mg_http_message* hm);
 
@@ -45,6 +46,7 @@ class Routes{
         Name_db& type_names_;
         Name_db& level_names_;
         Wake_db& wake_;
+        State_db& states_;
         bool is_valid(struct mg_connection* c, struct mg_http_message* hm, const string& id, bool target=0, bool send_err=true);
         optional<json> get_body(mg_connection* c, mg_http_message* hm, bool send_err=true);
         auth_valid return_is_valid(struct mg_connection* c, struct mg_http_message* hm, const string &id, bool target=0, bool send_err=true);
@@ -74,5 +76,10 @@ class Routes{
         void remove_wake_mac(mg_connection* c, mg_http_message* hm);
         void list_mac(mg_connection* c, mg_http_message* hm);
 
+        void state_remove(mg_connection* c, mg_http_message* hm);
+        void state_add_acces(mg_connection* c, mg_http_message* hm);
+        void state_remove_acces(mg_connection* c, mg_http_message* hm);
+        void get_state_value(mg_connection* c, mg_http_message* hm);
+        void set_state_value(mg_connection* c, mg_http_message* hm);
         static const array<Entry, 20> routes_;
 };

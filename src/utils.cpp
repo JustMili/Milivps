@@ -89,7 +89,7 @@ data_read universal_reader(string path){
 
 bool make_basic_dirs(string root_p){
     error_code ecc;
-    vector<string> onetime = {"servers", "users", "names", "wake"};
+    vector<string> onetime = {"servers", "users", "names", "wake", "states"};
     for(size_t i=0; i<onetime.size(); i++){
         create_directories(root_p+"/"+onetime[i], ecc);
         if(ecc){cerr<<"Error creating folder: "<<root_p+"/servers"<<endl; return 0;}
@@ -304,4 +304,26 @@ bool is_array_of_strings(const json& j) {
     return j.is_array() && all_of(j.begin(), j.end(), [](const json& elem) {
         return elem.is_string();
     });
+}
+
+optional<int> can_be_int(string_view str) {
+    int value = 0;
+    auto [ptr, ec] = from_chars(str.data(), str.data() + str.size(), value);
+
+    if (ec == errc() && ptr == str.data() + str.size()) {
+        return value;
+    }
+    return nullopt;
+}
+
+optional<bool> can_be_bool(string_view str) {
+    //FOR README: CAN BE LOWER/UPPER CASE
+    //FOR ME: DON'T FORGET TO LOWERCASE
+    if (str == "1" || str == "true") {
+        return true;
+    }
+    if (str == "0" || str=="false") {
+        return false;
+    }
+    return nullopt;
 }

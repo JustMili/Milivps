@@ -10,6 +10,7 @@
 #include "databases/names.hpp"
 #include "art/art.hpp"
 #include "databases/wake.hpp"
+#include "databases/ram_states.hpp"
 
 using namespace std;
 const bool s_tls = false;
@@ -79,8 +80,10 @@ int main() {
     User_db users(config.data_folder+"/users");
     users.read_db();
     Wake_db wake(config.data_folder+"/wake");
+    State_db states(config.data_folder+"/states");
+    states.read_db();
 
-    Routes router(config, servers, users, type_names, level_names, wake);
+    Routes router(config, servers, users, type_names, level_names, wake, states);
     string url_str = string("http://0.0.0.0:") + config.port;
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
@@ -90,6 +93,7 @@ int main() {
     }
 
     startup_title();
+    startup_info();
     
     cout<<"HTTP server running on "<<url<<endl;
     //ENDL TO FORCE DISPLAY OUTPUT

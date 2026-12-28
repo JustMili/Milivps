@@ -50,3 +50,5 @@ string new_name(string path);
 bool is_valid_mac(string_view mac);
 string normalize_mac(const string& mac, bool uppercase = false);
 bool is_array_of_strings(const json& j);
+optional<int> can_be_int(string_view str);
+optional<bool> can_be_bool(string_view str);

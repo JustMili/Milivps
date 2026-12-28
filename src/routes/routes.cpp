@@ -68,9 +68,9 @@ void Routes::send(struct mg_connection* c, struct mg_http_message* hm) {
 }
 
 Routes::Routes(const startup_config& config, Server_db& servers, User_db& users, Name_db& type_names, Name_db& level_names,
-    Wake_db& wake)
+    Wake_db& wake, State_db& states)
     : config_(config), servers_(servers), users_(users), type_names_(type_names), level_names_(level_names),
-    wake_(wake) {
+    wake_(wake), states_(states) {
 }
 
 void Routes::health(mg_connection* c, mg_http_message* hm) {

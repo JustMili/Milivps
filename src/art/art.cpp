@@ -15,3 +15,7 @@ void startup_title(){
     <<endl;
     return;
 }
+
+void startup_info(){
+    cout<<"version: 0.1.0 (BETA)"<<endl;
+}
