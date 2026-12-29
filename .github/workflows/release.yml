@@ -1,0 +1,62 @@
+name: Build & Release MiliVPS
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "version / Tag (ex: v0.1.0)"
+        required: true
+        default: "v0.1.0"
+      publish_release:
+        description: "Make Release?"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-x64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+
+      - name: Build binary
+        run: make clean && make
+
+      - name: Package archive
+        run: |
+          VER="${{ inputs.version }}"
+          ARCH="x86_64"
+          STAGE="milivps-${VER}-linux-${ARCH}"
+
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          cp build/milivps for_release/install_milivps.sh for_release/uninstall_milivps.sh README.md LICENSE "$STAGE/"
+          chmod +x "$STAGE/milivps" "$STAGE/install_milivps.sh" "$STAGE/uninstall_milivps.sh"
+
+          tar -czvf "${STAGE}.tar.gz" "$STAGE"
+          sha256sum "${STAGE}.tar.gz" > SHA256SUMS.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: milivps-${{ inputs.version }}-linux-x86_64
+          path: |
+            milivps-*-linux-x86_64.tar.gz
+            SHA256SUMS.txt
+
+      - name: Attach to GitHub Release
+        if: ${{ inputs.publish_release == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: MiliVPS ${{ inputs.version }}
+          files: |
+            milivps-*-linux-x86_64.tar.gz
+            SHA256SUMS.txt
