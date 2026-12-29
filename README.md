@@ -257,3 +257,7 @@ All requests and responses use JSON bodies. Success usually returns `201` (or `2
 | `POST` | `/api/state_remove_access` | User | `{"id", "state_id", "server_id"}` | `{"status":"ok"}` |
 | `GET` | `/api/get_state_value` | Server | `{"id", "state_id", "name"}` | `{"value": <val>}` |
 | `POST` | `/api/set_state_value` | Server | `{"id", "state_id", "name", "value"}` (type must match) | `{"status":"ok"}` |
+
+## Credits
+
+I used mongoose for the HTTP server and nlohmann/json for handling some json data. I **didn't** use AI but I may use it in the future to run security audits on stable releases (preventing exploits from making it into final builds).
