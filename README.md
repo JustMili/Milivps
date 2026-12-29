@@ -7,7 +7,7 @@
 > **Disclaimer:** This is a rough first release and may throw some confusing logs or error codes and you might be disappointed that I didn't add endpoints for some actions. I'm planning to clean that up and add better error handling in future versions + new features. (It's called SUPER BETA for a reason) :)
 
 
-A lightweight, low RAM HTTP server made for small homelabs (definitely not datacenters). The #1 priority is using as little RAM as possible without adding too much latency sooo it trades memory for disk reads.
+A lightweight, low RAM HTTP server made for small homelabs (definitely not datacenters). The #1 priority is using as little RAM as possible without adding too much latency sooo it trades memory for disk reads :)
 
 ### Good to know before you start
 * **Linux only.** (for now)
@@ -22,11 +22,11 @@ A lightweight, low RAM HTTP server made for small homelabs (definitely not datac
 
 ## Installation & Uninstallation
 
-Go to the **[Releases page](../../releases)** and download the release (or build it yourself with `make`). Linux only.
+Go to the **[Releases page](../../releases)** and download the release (or build it yourself with `make`). **Linux only** (for now). The installation script creates a **secure, unprivileged** environment for Milivps so if a security vulnerability is exploited, the attacker cannot access the rest of the host machine.
 
-### 1. Create `config.txt` (required)
+### 1. `config.txt` (optional)
 
-Put a `config.txt` **next to `install_milivps.sh`**. The installer refuses to run without it (unless one already exists in `/var/lib/milivps`).
+To change the defaults, put a `config.txt` **next to `install_milivps.sh`** (or create `/var/lib/milivps/config.txt` after installing and restart).
 
 ```
 port=8087

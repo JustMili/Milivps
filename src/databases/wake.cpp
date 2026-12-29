@@ -10,6 +10,7 @@ Wake_db::Wake_db(string path){
 }
 
 optional<wake_file> Wake_db::read_wake(string wake_id){
+    if(!safe_id(wake_id)) return nullopt;
     wake_file out;
     ifstream f(path_+"/"+wake_id);
     if(!f){

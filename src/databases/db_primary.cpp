@@ -117,6 +117,7 @@ void User_db::read_one(string id){
             temp2.level=stoi(file_c.values[i]);
         }
     }
+    temp.id=id;
     usr_data_.push_back(temp2);
     temp.extended_i=usr_data_.size()-1;
     users_.push_back(temp);
@@ -155,6 +156,7 @@ void User_db::replace(string id, int i_small, int i_big){
             temp2.level=stoi(file_c.values[i]);
         }
     }
+    temp.id=id;
     usr_data_[i_big]=temp2;
     temp.extended_i=i_big;
     users_[i_small]=temp;
@@ -163,6 +165,7 @@ void User_db::replace(string id, int i_small, int i_big){
 }
 
 int User_db::get_user(string id){
+    if(!safe_id(id)) return -1;
     //this function is meant to be used after read functions are called
     if(users_.empty()){
         return -1;
@@ -192,6 +195,7 @@ int User_db::get_user(string id){
 }
 
 void User_db::delete_user(string id){
+    if(!safe_id(id)) return;
     try{
         if(!filesystem::remove(path_+"/"+id)){
             cerr<<"WARNING: delete_user wass called on id: "<<id<<" but user file didn't exist."<<endl;
@@ -366,6 +370,7 @@ void Server_db::replace(string id, int i_small, int i_big){
             }
         }
     }
+    temp.id=id;
     sv_data_[i_big]=temp2;
     temp.extended_i=i_big;
     servers_[i_small]=temp;
@@ -392,6 +397,7 @@ void Server_db::read_one(string id){
             }
         }
     }
+    temp.id = id;
     sv_data_.push_back(temp2);
     temp.extended_i=sv_data_.size()-1;
     servers_.push_back(temp);
@@ -400,6 +406,7 @@ void Server_db::read_one(string id){
 }
 
 int Server_db::get_server(string id){
+    if(!safe_id(id)) return -1;
     //this function is meant to be used after read functions are called
     if(servers_.empty()){
         return -1;
@@ -454,6 +461,7 @@ bool Server_db::is_valid(string id, string auth){
 }
 
 void Server_db::delete_server(string id){
+    if(!safe_id(id)) return;
     try{
         if(!filesystem::remove(path_+"/"+id)){
             cerr<<"WARNING: delete_server wass called on id: "<<id<<" but server file didn't exist."<<endl;

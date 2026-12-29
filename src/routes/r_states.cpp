@@ -134,7 +134,10 @@ void Routes::get_state_value(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
         return;
     }
-
+    if(body["name"]=="access_ids_milivps"){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden. Nice try.\"}\n");
+        return;
+    }
 
     if(!states_.mp_.at(body["state_id"]).contains(body["name"])){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
@@ -184,7 +187,14 @@ void Routes::set_state_value(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
-    if(!(states_.mp_.at(body["state_id"])[body["name"]].type()==body["value"].type())){
+    if(body["name"]=="access_ids_milivps"){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden. Nice try.\"}\n");
+        return;
+    }
+
+    auto& current = states_.mp_.at(body["state_id"])[body["name"]];
+    if(!(current.type()==body["value"].type()
+        || (current.is_number_integer() && body["value"].is_number_integer()))){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }

@@ -28,11 +28,6 @@ else
     exit 1
 fi
 
-if [ ! -f "$SCRIPT_DIR/config.txt" ] && [ ! -f "$DATA_DIR/config.txt" ]; then
-    echo "Error: put config.txt next to this script ($SCRIPT_DIR/config.txt) and run it again." >&2
-    exit 1
-fi
-
 for cmd in groupadd useradd pkill pgrep; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "Error: required command '$cmd' is missing." >&2
@@ -209,5 +204,9 @@ else
     exit 1
 fi
 
-echo "Config:   $DATA_DIR/config.txt"
+if [ -f "$DATA_DIR/config.txt" ]; then
+    echo "Config:   $DATA_DIR/config.txt"
+else
+    echo "Config:   none, using defaults (create $DATA_DIR/config.txt to change them)"
+fi
 echo "Log file: $LOG_FILE"

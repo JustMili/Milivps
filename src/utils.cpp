@@ -330,3 +330,7 @@ optional<bool> can_be_bool(string_view str) {
     }
     return nullopt;
 }
+
+bool safe_id(const string& id){
+    return !id.empty() && id!="." && id!=".." && id.find_first_of("/\\")==string::npos;
+}
