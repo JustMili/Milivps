@@ -16,17 +16,17 @@ class State_db{
         //string add_live(json input);
         void remove_live(string id);
         
-        void add_acces(string id, string server_id);
-        bool has_acces(string id, string server_id);
-        void remove_acces(string id, string server_id);
+        void add_access(string id, string server_id);
+        bool has_access(string id, string server_id);
+        void remove_access(string id, string server_id);
 
         //I am exposing the map cuz I am tired of making
         //so many functions for every class
         unordered_map<string, json> mp_;
         //DON'T FORGET TO GET PERMISSION LEVEL FROM USER
-        //BEFORE GIVING DATA LIKE "acces_ids_milivps"
+        //BEFORE GIVING DATA LIKE "access_ids_milivps"
     private:
-        void update_acces(string id);
+        void update_access(string id);
         string path_;
 };
 

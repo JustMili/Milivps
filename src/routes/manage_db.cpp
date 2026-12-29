@@ -168,6 +168,7 @@ void Routes::is_online(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];

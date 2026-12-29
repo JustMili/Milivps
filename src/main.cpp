@@ -88,7 +88,7 @@ int main() {
     const char *url = url_str.c_str();
     if (mg_http_listen(&mgr, url, fn, &router) == nullptr) {
         mg_mgr_free(&mgr);
-        cerr <<"Failed to start HTTPS listener on " <<url<<endl;
+        cerr <<"Failed to start HTTP listener on " <<url<<endl;
         return 1;
     }
 

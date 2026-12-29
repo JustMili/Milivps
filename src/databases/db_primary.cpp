@@ -63,14 +63,14 @@ void User_db::add_user_live(string name, int level){
 }
 
 bool User_db::is_allowed(string id,string group, string action){
-    if(id=="DEBUG"){return 1;}
+    //if(id=="DEBUG"){return 1;}
     int i = get_user(id);
     if(i==-1){
         return 0;
     }
     int level = usr_data_[users_[i].extended_i].level;
     if(level==0){return 1;}
-    if(group=="user"){
+    if(group=="users"){
         if(level == 1 || level == 2){return 0;}
     }
     if(action=="delete" && level==2){return 0;}
@@ -220,7 +220,7 @@ void User_db::debug_vector_size(){
 }
 
 bool User_db::is_valid(string id, string auth){
-    if(id=="DEBUG"){return 1;}
+    //if(id=="DEBUG"){return 1;}
     int idx= get_user(id);
     if(idx == -1){
         return 0;
@@ -442,7 +442,7 @@ int64_t Server_db::get_timestamp(string id){//MAKE SURE ID EXISTS
 }
 
 bool Server_db::is_valid(string id, string auth){
-    if(auth =="DEBUG"){return 1;}
+    //if(auth =="DEBUG"){return 1;}
     int idx= get_server(id);
     if(idx == -1){
         return 0;

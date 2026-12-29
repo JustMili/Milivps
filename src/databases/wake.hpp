@@ -5,7 +5,7 @@
 using namespace std;
 
 struct wake_file{
-    vector<string> acces;
+    vector<string> access;
     vector<string> macs;
 };
 
@@ -15,12 +15,12 @@ class Wake_db{
         vector<string> list_wakes();
         string make_wake(wake_file input);
         //DO NOT FORGET TO CHECK USER POWER
-        void add_acces(string wake_id, string server_id);
-        void remove_acces(string wake_id, string server_id);
-        bool has_acces(string wake_id, string server_id);
+        void add_access(string wake_id, string server_id);
+        void remove_access(string wake_id, string server_id);
+        bool has_access(string wake_id, string server_id);
         void add_mac(string wake_id, string mac);
         void remove_mac(string wake_id, string mac);
-        //CHECK ACCES SERVER WHEN LIST MACS
+        //CHECK access SERVER WHEN LIST MACS
         vector<string> list_macs(string wake_id);
     private:
         string path_;

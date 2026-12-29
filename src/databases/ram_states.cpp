@@ -24,7 +24,7 @@ void State_db::read_db(){
             int switcher =0;
             int idx =0;
             string last="";
-            j["acces_ids_milivps"]=json::array();
+            j["access_ids_milivps"]=json::array();
             //FOR README: VALOAREA ASTA NU O POTI ALOCA
             string id = entry.path().filename().string();
             while (getline(f, line))
@@ -42,7 +42,7 @@ void State_db::read_db(){
                     switcher=3;
                     idx=0;
                     continue;
-                }else if(strto_lower(line)=="[acces]"){
+                }else if(strto_lower(line)=="[access]"){
                     switcher=4;
                     idx=0;
                     continue;
@@ -56,7 +56,7 @@ void State_db::read_db(){
                     //FOR README: SPECIFY DEFAULT VALUE IF READ FAILS
                     if(idx==0){
                         last=line;
-                        if(last=="acces_ids_milivps"){
+                        if(last=="access_ids_milivps"){
                             last="you_dumbass";
                         }
                         j[last]=0;
@@ -70,10 +70,11 @@ void State_db::read_db(){
                         idx=2;//to prevent over write (i think, idk i am tired)
                         continue;
                     }
+                    break;
                 case 2:
                     if(idx==0){
                         last=line;
-                        if(last=="acces_ids_milivps"){
+                        if(last=="access_ids_milivps"){
                             last="you_dumbass";
                         }
                         j[last]=false;
@@ -88,10 +89,11 @@ void State_db::read_db(){
                         idx=2;
                         continue;
                     }
+                    break;
                 case 3:
                     if(idx==0){
                         last=line;
-                        if(last=="acces_ids_milivps"){
+                        if(last=="access_ids_milivps"){
                             last="you_dumbass";
                         }
                         j[last]="";
@@ -102,9 +104,10 @@ void State_db::read_db(){
                         idx=2;
                         continue;
                     }
+                    break;
                 case 4:
                     if(line!=""){
-                        j["acces_ids_milivps"].push_back(line);
+                        j["access_ids_milivps"].push_back(line);
                     }
                     continue;
                 default:
@@ -128,12 +131,12 @@ void State_db::remove_live(string id){
     mp_.erase(id);
 }
 
-void State_db::update_acces(string id){
+void State_db::update_access(string id){
     ifstream f(path_+"/"+id);
     //now that I am here i should check if there are
     //any open files that i forgot to close
     if(!f){
-        cerr<<"State_db update_acces error while opening file: "<<id<<endl;
+        cerr<<"State_db update_access error while opening file: "<<id<<endl;
         throw runtime_error("State_db read_db error");
     }
     string tow="";
@@ -141,9 +144,9 @@ void State_db::update_acces(string id){
     bool done=0;
     bool can_go=0;
     while(getline(f, line)){
-        if(strto_lower(trim(line))=="[acces]"&&!done){
+        if(strto_lower(trim(line))=="[access]"&&!done){
             tow+=line+"\n";
-            for (const auto& item : mp_.at(id)["acces_ids_milivps"]) {
+            for (const auto& item : mp_.at(id)["access_ids_milivps"]) {
                 tow+=item.get<string>()+"\n";
             }
             done=true;
@@ -162,26 +165,26 @@ void State_db::update_acces(string id){
     return;
 }
 
-void State_db::add_acces(string id, string server_id){
-    mp_.at(id)["acces_ids_milivps"].push_back(trim(server_id));
-    update_acces(id);
+void State_db::add_access(string id, string server_id){
+    mp_.at(id)["access_ids_milivps"].push_back(trim(server_id));
+    update_access(id);
     return;
 }
 
-void State_db::remove_acces(string id, string server_id){
+void State_db::remove_access(string id, string server_id){
     server_id=trim(server_id);
-    mp_.at(id)["acces_ids_milivps"].erase(remove(
-        mp_.at(id)["acces_ids_milivps"].begin(),
-        mp_.at(id)["acces_ids_milivps"].end(),
-        server_id), mp_.at(id)["acces_ids_milivps"].end());
-    update_acces(id);
+    mp_.at(id)["access_ids_milivps"].erase(remove(
+        mp_.at(id)["access_ids_milivps"].begin(),
+        mp_.at(id)["access_ids_milivps"].end(),
+        server_id), mp_.at(id)["access_ids_milivps"].end());
+    update_access(id);
     return;
 }
 
-bool State_db::has_acces(string id, string server_id){
+bool State_db::has_access(string id, string server_id){
     server_id=trim(server_id);
-    if(server_id=="DEBUG"){return true;}
-    for (const auto& item : mp_.at(id)["acces_ids_milivps"]) {
+    //if(server_id=="DEBUG"){return true;}
+    for (const auto& item : mp_.at(id)["access_ids_milivps"]) {
         if(item==server_id){
             return 1;
         }

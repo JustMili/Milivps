@@ -7,6 +7,7 @@ void Routes::make_wake_config(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -20,17 +21,17 @@ void Routes::make_wake_config(mg_connection* c, mg_http_message* hm){
         return;
     }
 
-    if (!body.contains("acces")|| !body.contains("mac")){
+    if (!body.contains("access")|| !body.contains("mac")){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
-    if(!is_array_of_strings(body["acces"])||!is_array_of_strings(body["mac"])){
+    if(!is_array_of_strings(body["access"])||!is_array_of_strings(body["mac"])){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
 
     wake_file out;
-    out.acces=body["acces"];
+    out.access=body["access"];
     out.macs=body["mac"];
     string rsp=wake_.make_wake(out);
     json j;
@@ -41,13 +42,14 @@ void Routes::make_wake_config(mg_connection* c, mg_http_message* hm){
     return;
 }
 
-void Routes::add_wake_acces(mg_connection* c, mg_http_message* hm){
+void Routes::add_wake_access(mg_connection* c, mg_http_message* hm){
     auto body_opt = get_body(c, hm);
     if(!body_opt) return;
     const json& body=*body_opt;
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -56,7 +58,7 @@ void Routes::add_wake_acces(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 401, "Content-Type: application/json\r\n","{\"error\":\"unauthorized\"}\n");
         return;
     }
-    if(!users_.is_allowed(id, "wake", "acces")){
+    if(!users_.is_allowed(id, "wake", "access")){
         mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
         return;
     }
@@ -67,7 +69,7 @@ void Routes::add_wake_acces(mg_connection* c, mg_http_message* hm){
         return;
     }
     
-    wake_.add_acces(body["wake_id"], body["server_id"]);
+    wake_.add_access(body["wake_id"], body["server_id"]);
 
     mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");
     return;
@@ -80,6 +82,7 @@ void Routes::remove_wake_access(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -98,7 +101,7 @@ void Routes::remove_wake_access(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
-    wake_.remove_acces(body["wake_id"], body["server_id"]);
+    wake_.remove_access(body["wake_id"], body["server_id"]);
 
     mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");
     return;
@@ -111,6 +114,7 @@ void Routes::add_wake_mac(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -142,6 +146,7 @@ void Routes::remove_wake_mac(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -174,6 +179,7 @@ void Routes::list_mac(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -188,7 +194,7 @@ void Routes::list_mac(mg_connection* c, mg_http_message* hm){
         return;
     }
     
-    if(!wake_.has_acces(body["wake_id"], id)){
+    if(!wake_.has_access(body["wake_id"], id)){
         mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
         return;
     }

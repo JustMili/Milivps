@@ -22,15 +22,16 @@ optional<wake_file> Wake_db::read_wake(string wake_id){
     while (getline(f, line))
     {
         line=trim(line);
-        if(line == "[Acces]"){
+        line=strto_lower(line);
+        if(line == "[access]"){
             switcher=1;
             continue;
-        }else if(line=="[MacAddr]"){
+        }else if(line=="[macaddr]"){
             switcher=2;
             continue;
         }
         if(switcher==1&&line !=""){
-            out.acces.push_back(line);
+            out.access.push_back(line);
         }else if(switcher== 2 && line !=""){
             if(is_valid_mac(line)){
                 out.macs.push_back(line);
@@ -43,11 +44,11 @@ optional<wake_file> Wake_db::read_wake(string wake_id){
 
 void Wake_db::update_file(string wake_id, wake_file input){
     string tow="";
-    tow+="[Acces]\n";
-    for(size_t i=0; i<input.acces.size(); i++){
-        tow+=input.acces[i]+"\n";
+    tow+="[access]\n";
+    for(size_t i=0; i<input.access.size(); i++){
+        tow+=input.access[i]+"\n";
     }
-    tow+="[MacAddr]\n";
+    tow+="[macaddr]\n";
     for(size_t i=0; i<input.macs.size(); i++){
         if(is_valid_mac(input.macs[i])){
             tow+=normalize_mac(input.macs[i])+"\n";
@@ -69,41 +70,41 @@ vector<string> Wake_db::list_wakes(){
 }
 
 string Wake_db::make_wake(wake_file input){
-    string id=new_name(path_);
+    string full_path = new_name(path_);
     string tow;
 
-    tow+="[Acces]\n";
-    for(size_t i=0; i<input.acces.size(); i++){
-        tow+=trim(input.acces[i])+"\n";
+    tow+="[access]\n";
+    for(size_t i=0; i<input.access.size(); i++){
+        tow+=trim(input.access[i])+"\n";
     }
-    tow+="[MacAddr]\n";
+    tow+="[macaddr]\n";
     for(size_t i=0; i<input.macs.size(); i++){
         if(is_valid_mac(input.macs[i])){
             tow+=normalize_mac(input.macs[i])+"\n";
         }
     }
-    safe_write(id, tow);//error fix
-    return id;
+    safe_write(full_path, tow);//error fix
+    return filesystem::path(full_path).filename().string();//bug fix
 }
 
-void Wake_db::add_acces(string wake_id, string server_id){
+void Wake_db::add_access(string wake_id, string server_id){
     auto res=read_wake(wake_id);
     if(!res){return;}
     wake_file f = res.value();
     server_id = trim(server_id);
     if (server_id.empty()) return;
 
-    for(size_t i =0; i<f.acces.size(); i++){
-        if(f.acces[i]==server_id){
+    for(size_t i =0; i<f.access.size(); i++){
+        if(f.access[i]==server_id){
             return;
         }
     }
-    f.acces.push_back(server_id);
+    f.access.push_back(server_id);
     update_file(wake_id, f);
     return;
 }
 
-void Wake_db::remove_acces(string wake_id, string server_id){
+void Wake_db::remove_access(string wake_id, string server_id){
     auto res=read_wake(wake_id);
     if(!res){return;}
     wake_file f = res.value();
@@ -111,29 +112,29 @@ void Wake_db::remove_acces(string wake_id, string server_id){
     bool found = 0;
     server_id = trim(server_id);
 
-    for(size_t i =0; i<f.acces.size(); i++){
-        if(f.acces[i]==server_id){
+    for(size_t i =0; i<f.access.size(); i++){
+        if(f.access[i]==server_id){
             index=i;
             found=1;
             break;
         }
     }
     if(found){
-        f.acces.erase(f.acces.begin()+index);
+        f.access.erase(f.access.begin()+index);
     }
     update_file(wake_id, f);
     return;
 }
 
-bool Wake_db::has_acces(string wake_id, string server_id){
-    if(server_id=="DEBUG"){return 1;}
+bool Wake_db::has_access(string wake_id, string server_id){
+    //if(server_id=="DEBUG"){return 1;}
     auto res=read_wake(wake_id);
     if(!res){return 0;}
     wake_file f = res.value();
     server_id = trim(server_id);
 
-    for(size_t i = 0; i<f.acces.size(); i++){
-        if(f.acces[i]==server_id){
+    for(size_t i = 0; i<f.access.size(); i++){
+        if(f.access[i]==server_id){
             return 1;
         }
     }

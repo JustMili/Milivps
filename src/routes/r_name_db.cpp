@@ -52,6 +52,7 @@ void Routes::delete_name(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];
@@ -180,6 +181,7 @@ void Routes::get_name(mg_connection* c, mg_http_message* hm){
 
     if(!body.contains("id") || !body["id"].is_string()){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
+        return;
     }
 
     string id = body["id"];

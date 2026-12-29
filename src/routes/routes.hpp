@@ -70,15 +70,15 @@ class Routes{
         void get_name(mg_connection* c, mg_http_message* hm);
         
         void make_wake_config(mg_connection* c, mg_http_message* hm);
-        void add_wake_acces(mg_connection* c, mg_http_message* hm);
+        void add_wake_access(mg_connection* c, mg_http_message* hm);
         void remove_wake_access(mg_connection* c, mg_http_message* hm);
         void add_wake_mac(mg_connection* c, mg_http_message* hm);
         void remove_wake_mac(mg_connection* c, mg_http_message* hm);
         void list_mac(mg_connection* c, mg_http_message* hm);
 
         void state_remove(mg_connection* c, mg_http_message* hm);
-        void state_add_acces(mg_connection* c, mg_http_message* hm);
-        void state_remove_acces(mg_connection* c, mg_http_message* hm);
+        void state_add_access(mg_connection* c, mg_http_message* hm);
+        void state_remove_access(mg_connection* c, mg_http_message* hm);
         void get_state_value(mg_connection* c, mg_http_message* hm);
         void set_state_value(mg_connection* c, mg_http_message* hm);
         static const array<Entry, 25> routes_;

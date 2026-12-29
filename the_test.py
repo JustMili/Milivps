@@ -43,23 +43,23 @@ calls = [
     ("GET", "/api/get_names_size", {"id": "DEBUG", "name": "server_type"}),
     ("GET", "/api/get_name_list", {"id": "DEBUG", "name": "server_type"}),
     ("GET", "/api/get_name", {"id": "DEBUG", "name": "server_type", "number": 0}),
-    ("POST", "/api/make_wake_config", {"id": "DEBUG", "acces": [], "mac": ["AA:BB:CC:DD:EE:FF"]}),
-    ("POST", "/api/add_wake_acces", {"id": "DEBUG", "server_id": "DEBUG", "wake_id": "nope"}),
+    ("POST", "/api/make_wake_config", {"id": "DEBUG", "access": [], "mac": ["AA:BB:CC:DD:EE:FF"]}),
+    ("POST", "/api/add_wake_access", {"id": "DEBUG", "server_id": "DEBUG", "wake_id": "nope"}),
     ("POST", "/api/remove_wake_access", {"id": "DEBUG", "server_id": "DEBUG", "wake_id": "nope"}),
     ("POST", "/api/add_wake_mac", {"id": "DEBUG", "mac": "AA:BB:CC:DD:EE:FF", "wake_id": "nope"}),
     ("POST", "/api/remove_wake_mac", {"id": "DEBUG", "mac": "AA:BB:CC:DD:EE:FF", "wake_id": "nope"}),
     ("GET", "/api/list_mac", {"id": "DEBUG", "wake_id": "nope"}),
     ("POST", "/api/state_remove", {"id": "DEBUG", "state_id": "nope"}),
-    ("POST", "/api/state_add_acces", {"id": "DEBUG", "state_id": "nope", "server_id": "DEBUG"}),
-    ("POST", "/api/state_remove_acces", {"id": "DEBUG", "state_id": "nope", "server_id": "DEBUG"}),
+    ("POST", "/api/state_add_access", {"id": "DEBUG", "state_id": "nope", "server_id": "DEBUG"}),
+    ("POST", "/api/state_remove_access", {"id": "DEBUG", "state_id": "nope", "server_id": "DEBUG"}),
     ("GET", "/api/get_state_value", {"id": "DEBUG", "state_id": "nope", "name": "x"}),
     ("POST", "/api/set_state_value", {"id": "DEBUG", "state_id": "nope", "name": "x", "value": True}),
 ]
 
 state_nope_paths = {
     "/api/state_remove",
-    "/api/state_add_acces",
-    "/api/state_remove_acces",
+    "/api/state_add_access",
+    "/api/state_remove_access",
     "/api/get_state_value",
     "/api/set_state_value",
 }
@@ -106,7 +106,7 @@ print("get_name_list", code, out)
 code, out = req("POST", "/api/delete_name", {"id": "DEBUG", "name": "server_type", "number": 3})
 print("delete_name", code, out)
 
-code, mk = req("POST", "/api/make_wake_config", {"id": "DEBUG", "acces": ["DEBUG"], "mac": ["11:22:33:44:55:66"]})
+code, mk = req("POST", "/api/make_wake_config", {"id": "DEBUG", "access": ["DEBUG"], "mac": ["11:22:33:44:55:66"]})
 print("make_wake", code, mk)
 wake_id = mk.get("wake_id") if isinstance(mk, dict) else None
 
@@ -145,7 +145,7 @@ for tests you can make in data_folder/states:
 [bool]
 on
 true
-[acces]
+[access]
 DEBUG
 '''
 

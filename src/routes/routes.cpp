@@ -28,15 +28,15 @@ const array<Routes::Entry, 25> Routes::routes_{{
     {"GET", "/api/get_name", &Routes::get_name},
 
     {"POST", "/api/make_wake_config", &Routes::make_wake_config},
-    {"POST", "/api/add_wake_acces", &Routes::add_wake_acces},
+    {"POST", "/api/add_wake_access", &Routes::add_wake_access},
     {"POST", "/api/remove_wake_access", &Routes::remove_wake_access},
     {"POST", "/api/add_wake_mac", &Routes::add_wake_mac},
     {"POST", "/api/remove_wake_mac", &Routes::remove_wake_mac},
     {"GET", "/api/list_mac", &Routes::list_mac},
 
     {"POST", "/api/state_remove", &Routes::state_remove},
-    {"POST", "/api/state_add_acces", &Routes::state_add_acces},
-    {"POST", "/api/state_remove_acces", &Routes::state_remove_acces},
+    {"POST", "/api/state_add_access", &Routes::state_add_access},
+    {"POST", "/api/state_remove_access", &Routes::state_remove_access},
     {"GET", "/api/get_state_value", &Routes::get_state_value},
     {"POST", "/api/set_state_value", &Routes::set_state_value},
 }};

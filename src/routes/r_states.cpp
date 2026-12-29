@@ -34,7 +34,7 @@ void Routes::state_remove(mg_connection* c, mg_http_message* hm){
     return;
 }
 
-void Routes::state_add_acces(mg_connection* c, mg_http_message* hm){
+void Routes::state_add_access(mg_connection* c, mg_http_message* hm){
     auto body_opt = get_body(c, hm);
     if(!body_opt) return;
     const json& body=*body_opt;
@@ -64,13 +64,13 @@ void Routes::state_add_acces(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n", "{\"error\":\"unknown_state\"}\n");
         return;
     }
-    states_.add_acces(body["state_id"], body["server_id"]);
+    states_.add_access(body["state_id"], body["server_id"]);
 
     mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");
     return;
 }
 
-void Routes::state_remove_acces(mg_connection* c, mg_http_message* hm){
+void Routes::state_remove_access(mg_connection* c, mg_http_message* hm){
     auto body_opt = get_body(c, hm);
     if(!body_opt) return;
     const json& body=*body_opt;
@@ -99,7 +99,7 @@ void Routes::state_remove_acces(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n", "{\"error\":\"unknown_state\"}\n");
         return;
     }
-    states_.remove_acces(body["state_id"], body["server_id"]);
+    states_.remove_access(body["state_id"], body["server_id"]);
     mg_http_reply(c, 201, "Content-Type: application/json\r\n","{\"status\":\"ok\"}\n");
     return;
 }
@@ -126,12 +126,12 @@ void Routes::get_state_value(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
-    if(!states_.has_acces(body["state_id"], id)){
-        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
-        return;
-    }
     if (states_.mp_.find(body["state_id"]) == states_.mp_.end()) {
         mg_http_reply(c, 400, "Content-Type: application/json\r\n", "{\"error\":\"unknown_state\"}\n");
+        return;
+    }
+    if(!states_.has_access(body["state_id"], id)){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
         return;
     }
 
@@ -170,12 +170,12 @@ void Routes::set_state_value(mg_connection* c, mg_http_message* hm){
         mg_http_reply(c, 400, "Content-Type: application/json\r\n","{\"error\":\"invalid_payload\"}\n");
         return;
     }
-    if(!states_.has_acces(body["state_id"], id)){
-        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
-        return;
-    }
     if (states_.mp_.find(body["state_id"]) == states_.mp_.end()) {
         mg_http_reply(c, 400, "Content-Type: application/json\r\n", "{\"error\":\"unknown_state\"}\n");
+        return;
+    }
+    if(!states_.has_access(body["state_id"], id)){
+        mg_http_reply(c, 403, "Content-Type: application/json\r\n","{\"error\":\"Forbidden\"}\n");
         return;
     }
 
