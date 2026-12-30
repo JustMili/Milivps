@@ -83,6 +83,34 @@ sudo ./uninstall_milivps.sh
 
 It stops MiliVPS and removes the service, binaries, user and group. It asks before deleting your data, config and logs.
 
+## Quick setup
+
+* Install Milivps by running `sudo ./install_milivps.sh`
+* Run `sudo -i` then `cd /var/lib/milivps`
+* Run `cd data_folder/users` If you changed the default values replace `data_folder` with your custom name.
+* Create a temporary user. you can do this by running `nano temp-user` and writing this:
+```
+NAME=temp
+AUTH=tempstartup123
+TIMESTAMP=-1
+ID=temp-user
+LEVEL=0
+```
+* If you used nano save the file by pressing `Ctrl + O` then `Enter` and exit with `Ctrl + X`
+* Restart milivps by running `systemctl restart milivps` or the command needed for your system.
+* You can exit the root terminal by typing `exit`
+* Now you can create a more secure user and delete the old one like in the following example:
+
+<p align="center">
+  <img src="media/ex1.png" alt="MiliVPS Banner" />
+</p>
+
+* And now if we check the temporary user should be gone:
+
+<p align="center">
+  <img src="media/ex2.png" alt="MiliVPS Banner" />
+</p>
+
 ## Config & Data Files
 
 >**Disclaimer:** Some of the files cannot be created with endpoints so you will need to create those files yourself. The files that you cannot create with endpoint will be marked as `OS only`.
